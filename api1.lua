@@ -5,8 +5,29 @@ local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local CoreGui = game:GetService("CoreGui")
 local Players = game:GetService("Players")
-local Player = Players.LocalPlayer
+local Player = Players.LocalPlayer or Players.PlayerAdded:Wait()
 local PlayerMouse = Player:GetMouse()
+
+local function GetSafeGuiParent()
+	if type(gethui) == "function" then
+		local ok, hui = pcall(gethui)
+		if ok and typeof(hui) == "Instance" then
+			return hui
+		end
+	end
+
+	local okCore = pcall(function()
+		return CoreGui:GetChildren()
+	end)
+	if okCore then
+		return CoreGui
+	end
+
+	local playerGui = Player:FindFirstChildOfClass("PlayerGui") or Player:WaitForChild("PlayerGui", 5)
+	return playerGui or CoreGui
+end
+
+local GuiParent = GetSafeGuiParent()
 
 local MyLibrary = {
     Themes = {
@@ -863,7 +884,8 @@ local MyLibrary = {
 	end)()
 }
 
-local ViewportSize = workspace.CurrentCamera.ViewportSize
+local Camera = workspace.CurrentCamera
+local ViewportSize = Camera and Camera.ViewportSize or Vector2.new(1280, 720)
 local UIScale = ViewportSize.Y / 450
 
 local Settings = MyLibrary.Settings
@@ -890,7 +912,9 @@ local SetProps, SetChildren, InsertTheme, Create do
 	SetProps = function(Instance, Props)
 		if Props then
 			table.foreach(Props, function(prop, value)
-				Instance[prop] = value
+				pcall(function()
+					Instance[prop] = value
+				end)
 			end)
 		end
 		return Instance
@@ -899,7 +923,8 @@ local SetProps, SetChildren, InsertTheme, Create do
 	Create = function(...)
 		local args = {...}
 		if type(args) ~= "table" then return end
-		local new = Instance.new(args[1])
+		local ok, new = pcall(Instance.new, args[1])
+		if not ok or not new then return end
 		local Children = {}
 		
 		if type(args[2]) == "table" then
@@ -917,9 +942,11 @@ local SetProps, SetChildren, InsertTheme, Create do
 	
 	local function Save(file)
 		if readfile and isfile and isfile(file) then
-			local decode = HttpService:JSONDecode(readfile(file))
+			local okRead, content = pcall(readfile, file)
+			if not okRead or type(content) ~= "string" then return end
+			local okDecode, decode = pcall(HttpService.JSONDecode, HttpService, content)
 			
-			if type(decode) == "table" then
+			if okDecode and type(decode) == "table" then
 				if rawget(decode, "UISize") then MyLibrary.Save["UISize"] = decode["UISize"] end
 				if rawget(decode, "TabSize") then MyLibrary.Save["TabSize"] = decode["TabSize"] end
 				if rawget(decode, "Theme") and VerifyTheme(decode["Theme"]) then MyLibrary.Save["Theme"] = decode["Theme"] end
@@ -1066,19 +1093,21 @@ local GetFlag, SetFlag, CheckFlag do
 	end)
 end
 
-local ScreenGui = Create("ScreenGui", CoreGui, {
+for _, existing in ipairs(GuiParent:GetChildren()) do
+	if existing.Name == "redz Library V5" then
+		pcall(function() existing:Destroy() end)
+	end
+end
+
+local ScreenGui = Create("ScreenGui", GuiParent, {
 	Name = "redz Library V5",
+	ResetOnSpawn = false
 }, {
 	Create("UIScale", {
 		Scale = UIScale,
 		Name = "Scale"
 	})
 })
-
-local ScreenFind = CoreGui:FindFirstChild(ScreenGui.Name)
-if ScreenFind and ScreenFind ~= ScreenGui then
-	ScreenFind:Destroy()
-end
 
 local function GetStr(val)
 	if type(val) == "function" then
@@ -1159,8 +1188,10 @@ end
 
 local function SaveJson(FileName, save)
 	if writefile then
-		local json = HttpService:JSONEncode(save)
-		writefile(FileName, json)
+		pcall(function()
+			local json = HttpService:JSONEncode(save)
+			writefile(FileName, json)
+		end)
 	end
 end
 
@@ -1393,7 +1424,7 @@ local function AttachChristmasDecor(MainFrame, TopBar)
 		ZIndex = 2
 	})
 
-	local GarlandThread = Create("Frame", GarlandBar, {
+	Create("Frame", GarlandBar, {
 		Name = "Thread",
 		Size = UDim2.new(1, 0, 0, 1),
 		Position = UDim2.new(0, 0, 0, 2),
@@ -1498,7 +1529,7 @@ local function AttachChristmasDecor(MainFrame, TopBar)
 	})
 
 	-- Base de neve sob a árvore e presentes
-	local SnowBase = Create("Frame", SceneHolder, {
+	Create("Frame", SceneHolder, {
 		Name = "SnowBase",
 		Size = UDim2.new(1, -10, 0, 12),
 		Position = UDim2.new(0.5, 0, 1, -6),
@@ -1560,7 +1591,7 @@ local function AttachChristmasDecor(MainFrame, TopBar)
 	}
 
 	for idx, layer in ipairs(BranchLayers) do
-		local Branch = Create("Frame", TreeContainer, {
+		Create("Frame", TreeContainer, {
 			Name = "Branch_" .. idx,
 			Size = UDim2.fromOffset(layer.w, layer.h),
 			Position = UDim2.new(0.5, 0, 0, layer.y),
@@ -1576,7 +1607,6 @@ local function AttachChristmasDecor(MainFrame, TopBar)
 				Thickness = 1,
 				Transparency = 0.35
 			}),
-			-- Detalhe de neve sutil na ponta do galho
 			Create("Frame", {
 				Size = UDim2.new(0.76, 0, 0, 2),
 				Position = UDim2.new(0.5, 0, 1, -2),
@@ -1691,7 +1721,6 @@ local function AttachChristmasDecor(MainFrame, TopBar)
 				Thickness = 0.8,
 				Transparency = 0.45
 			}),
-			-- Faixa vertical
 			Create("Frame", {
 				Size = UDim2.new(0, math.max(2, math.floor(sizeX * 0.18)), 1, 0),
 				Position = UDim2.new(0.5, 0, 0.5, 0),
@@ -1701,7 +1730,6 @@ local function AttachChristmasDecor(MainFrame, TopBar)
 				Active = false,
 				ZIndex = (zIndex or 8) + 1
 			}),
-			-- Faixa horizontal
 			Create("Frame", {
 				Size = UDim2.new(1, 0, 0, math.max(2, math.floor(sizeY * 0.2))),
 				Position = UDim2.new(0.5, 0, 0.5, 0),
@@ -1711,7 +1739,6 @@ local function AttachChristmasDecor(MainFrame, TopBar)
 				Active = false,
 				ZIndex = (zIndex or 8) + 1
 			}),
-			-- Laço superior
 			Create("Frame", {
 				Size = UDim2.fromOffset(math.max(6, math.floor(sizeX * 0.45)), math.max(3, math.floor(sizeY * 0.16))),
 				Position = UDim2.new(0.5, 0, 0, -1),
@@ -1800,7 +1827,6 @@ local function AttachChristmasDecor(MainFrame, TopBar)
 	GreetingPill.Position = UDim2.new(1, -60, -0.5, 0)
 	CreateTween({ GreetingPill, "Position", UDim2.new(1, -60, 0.5, 0), 0.55 })
 
-	-- Loop otimizado único para neve, luzes, estrela, presentes e brilhos
 	local Elapsed = 0
 	local HeartbeatConn
 	HeartbeatConn = RunService.Heartbeat:Connect(function(dt)
@@ -1815,11 +1841,10 @@ local function AttachChristmasDecor(MainFrame, TopBar)
 			return
 		end
 
-		Elapsed += dt
+		Elapsed = Elapsed + dt
 
-		-- Atualiza flocos de neve
 		for _, f in ipairs(Snowflakes) do
-			f.Y += f.SpeedY * dt
+			f.Y = f.Y + (f.SpeedY * dt)
 			if f.Y > 1.04 then
 				f.Y = -0.04
 				f.X = math.random()
@@ -1828,7 +1853,6 @@ local function AttachChristmasDecor(MainFrame, TopBar)
 			f.Frame.Position = UDim2.fromScale(math.clamp(f.X + xOffset, 0.01, 0.99), f.Y)
 		end
 
-		-- Luzes da guirlanda
 		for _, light in ipairs(GarlandLights) do
 			local wave = (math.sin(Elapsed * light.Speed + light.Phase) + 1) * 0.5
 			light.Frame.BackgroundTransparency = 0.55 - (wave * 0.48)
@@ -1837,25 +1861,21 @@ local function AttachChristmasDecor(MainFrame, TopBar)
 			end
 		end
 
-		-- Enfeites da árvore
 		for _, orb in ipairs(OrnamentItems) do
 			local pulse = (math.sin(Elapsed * orb.Speed + orb.Phase) + 1) * 0.5
 			orb.Frame.BackgroundTransparency = 0.45 - (pulse * 0.4)
 		end
 
-		-- Estrela do topo e halo da árvore
 		local starPulse = (math.sin(Elapsed * 3.0) + 1) * 0.5
 		StarRay.Rotation = 45 + math.sin(Elapsed * 1.6) * 14
 		StarCore.BackgroundTransparency = 0.25 - (starPulse * 0.22)
 		TreeGlow.BackgroundTransparency = 0.92 - (starPulse * 0.08)
 
-		-- Flutuação suave dos presentes
 		for _, g in ipairs(GiftItems) do
 			local bob = math.sin(Elapsed * 2.2 + g.Phase) * g.Amp
 			g.Frame.Position = UDim2.new(0, g.Frame.Position.X.Offset, 1, g.BaseY - bob)
 		end
 
-		-- Brilhos ao redor da árvore
 		for _, sp in ipairs(Sparkles) do
 			local sWave = (math.sin(Elapsed * 3.4 + sp.Phase) + 1) * 0.5
 			sp.Frame.BackgroundTransparency = 0.9 - (sWave * 0.78)
@@ -1918,7 +1938,6 @@ function MyLibrary:MakeWindow(Configs)
 		Name = "Top Bar"
 	})
 
-	-- Integra a decoração natalina completa do Lola Hub — Christmas Edition
 	AttachChristmasDecor(MainFrame, TopBar)
 	
 	local Title = InsertTheme(Create("TextLabel", TopBar, {
@@ -2086,36 +2105,36 @@ function MyLibrary:MakeWindow(Configs)
 	function Window:Minimize()
 		MainFrame.Visible = not MainFrame.Visible
 	end
-function Window:AddMinimizeButton(Configs)
-	local Button = MakeDrag(Create("ImageButton", ScreenGui, {
-		Size = UDim2.fromOffset(35, 35),
-		Position = UDim2.fromScale(0.15, 0.15),
-		BackgroundTransparency = 1,
-		AutoButtonColor = false
-	}))
+	function Window:AddMinimizeButton(Configs)
+		local Button = MakeDrag(Create("ImageButton", ScreenGui, {
+			Size = UDim2.fromOffset(35, 35),
+			Position = UDim2.fromScale(0.15, 0.15),
+			BackgroundTransparency = 1,
+			AutoButtonColor = false
+		}))
 
-	local Stroke, Corner
+		local Stroke, Corner
 
-	if Configs.Corner then
-		Corner = Make("Corner", Button)
-		SetProps(Corner, Configs.Corner)
+		if Configs.Corner then
+			Corner = Make("Corner", Button)
+			SetProps(Corner, Configs.Corner)
+		end
+
+		if Configs.Stroke then
+			Stroke = Make("Stroke", Button)
+			SetProps(Stroke, Configs.Stroke)
+		end
+
+		SetProps(Button, Configs.Button)
+
+		Button.Activated:Connect(Window.Minimize)
+
+		return {
+			Stroke = Stroke,
+			Corner = Corner,
+			Button = Button
+		}
 	end
-
-	if Configs.Stroke then
-		Stroke = Make("Stroke", Button)
-		SetProps(Stroke, Configs.Stroke)
-	end
-
-	SetProps(Button, Configs.Button)
-
-	Button.Activated:Connect(Window.Minimize)
-
-	return {
-		Stroke = Stroke,
-		Corner = Corner,
-		Button = Button
-	}
-end
 	function Window:Set(Val1, Val2)
 		if type(Val1) == "string" and type(Val2) == "string" then
 			Title.Text = Val1
@@ -2182,9 +2201,8 @@ end
 		local Screen = InsertTheme(Create("Frame", MainFrame, {
 			BackgroundTransparency = 0.6,
 			Active = true,
-			BackgroundColor3 = Theme["Color Hub 2"],
-			Size = UDim2.new(1, 0, 1, 0),
 			BackgroundColor3 = Theme["Color Stroke"],
+			Size = UDim2.new(1, 0, 1, 0),
 			Name = "Dialog"
 		}), "Stroke")
 		
@@ -2832,7 +2850,7 @@ end
 			function Dropdown:Add(...)
 				local NewOptions = {...}
 				if type(NewOptions[1]) == "table" then
-					table.foreach(Option, function(_,Name)
+					table.foreach(NewOptions[1], function(_,Name)
 						AddOption(Name)
 					end)
 				else
@@ -2843,7 +2861,7 @@ end
 			end
 			function Dropdown:Remove(Option)
 				for index, Value in pairs(GetOptions()) do
-					if type(Option) == "number" and index == Option or Value.Name == "Option" then
+					if type(Option) == "number" and index == Option or Value.Name == Option then
 						RemoveOption(index, Value.Value)
 					end
 				end
@@ -2852,13 +2870,13 @@ end
 				if type(Option) == "string" then
 					for _,Val in pairs(Options) do
 						if Val.Name == Option then
-							Val.Active()
+							Select(Val)
 						end
 					end
 				elseif type(Option) == "number" then
 					for ind,Val in pairs(Options) do
 						if ind == Option then
-							Val.Active()
+							Select(Val)
 						end
 					end
 				end
@@ -2926,7 +2944,7 @@ end
 				TextSize = 12
 			}), "Text")
 			
-			local UIScale = Create("UIScale", LabelVal)
+			local LabelScale = Create("UIScale", LabelVal)
 			
 			local BaseMousePos = Create("Frame", SliderBar, {
 				Position = UDim2.new(0, 0, 0.5, 0),
@@ -2968,10 +2986,10 @@ end
 			end)
 			
 			LabelVal:GetPropertyChangedSignal("Text"):Connect(function()
-				UIScale.Scale = 0.3
-				CreateTween({UIScale, "Scale", 1.2, 0.1})
+				LabelScale.Scale = 0.3
+				CreateTween({LabelScale, "Scale", 1.2, 0.1})
 				CreateTween({LabelVal, "Rotation", math.random(-1, 1) * 5, 0.15, true})
-				CreateTween({UIScale, "Scale", 1, 0.2})
+				CreateTween({LabelScale, "Scale", 1, 0.2})
 				CreateTween({LabelVal, "Rotation", 0, 0.1})
 			end)
 			
@@ -3146,7 +3164,9 @@ end
 			
 			local ClickDelay
 			JoinButton.Activated:Connect(function()
-				setclipboard(Invite)
+				if type(setclipboard) == "function" then
+					pcall(setclipboard, Invite)
+				end
 				if ClickDelay then return end
 				
 				ClickDelay = true
@@ -3177,3 +3197,8 @@ end
 
 return MyLibrary
 ```[cite: 1]
+
+<ElicitationsGroup message="Se ainda houver algum erro ao injetar ou abrir no Solara:">
+  <Elicitation label="Erro no console" query="Apareceu um erro no console ou no output do Solara ao executar o script. Como posso identificar a linha exata?"/>
+  <Elicitation label="Painel não aparece" query="O script executou sem erro mas o painel não apareceu na tela no Solara. O que verificar?"/>
+</ElicitationsGroup>
