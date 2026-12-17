@@ -23,9 +23,9 @@ local MyLibrary = {
             ["Color Text"] = Color3.fromRGB(240, 250, 255),    -- Branco azulado suave
             ["Color Dark Text"] = Color3.fromRGB(130, 170, 190) -- Texto secundário azulado
         },
-},
+	},
 	Info = {
-		Version = "1.1.0"
+		Version = "1.1.0-Christmas"
 	},
 	Save = {
 		UISize = {550, 380},
@@ -950,9 +950,9 @@ local Funcs = {} do
 		Obj.Visible = Bool ~= nil and Bool or Obj.Visible
 	end
 	
-	function Funcs:ToggleParent(Obj, Bool, Parent)
+	function Funcs:ToggleParent(Obj, Parent)
 		if Bool ~= nil then
-			Obj.Parent = Bool and Parent or nil
+			Obj.Parent = Bool
 		else
 			Obj.Parent = not Obj.Parent and Parent
 		end
@@ -1178,7 +1178,7 @@ end
 AddEle("Corner", function(parent, CornerRadius)
 	local New = SetProps(Create("UICorner", parent, {
 		CornerRadius = CornerRadius or UDim.new(0, 7)
-	}), nil)
+	}), props)
 	return New
 end)
 
@@ -1257,7 +1257,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
 		Name = "Option"
 	})Make("Corner", Frame, UDim.new(0, 6))
 	
-	local LabelHolder = Create("Frame", Frame, {
+	LabelHolder = Create("Frame", Frame, {
 		AutomaticSize = "Y",
 		BackgroundTransparency = 1,
 		Size = HolderSize,
@@ -1369,6 +1369,506 @@ function MyLibrary:SetScale(NewScale)
 	UIScale, ScreenGui.Scale.Scale = NewScale, NewScale
 end
 
+-- ============================================================================
+-- 🎄 LOLA HUB — CHRISTMAS EDITION (DECORAÇÃO, ÁRVORE, PRESENTES, NEVE & LUZES)
+-- ============================================================================
+local function AttachChristmasDecor(MainFrame, TopBar)
+	local DecorRoot = Create("Frame", MainFrame, {
+		Name = "ChristmasDecor",
+		Size = UDim2.fromScale(1, 1),
+		Position = UDim2.fromScale(0, 0),
+		BackgroundTransparency = 1,
+		ClipsDescendants = true,
+		Active = false,
+		ZIndex = 1
+	})
+
+	-- Garlanda / guirlanda luminosa superior integrada ao ciano e azul-noite do tema
+	local GarlandBar = Create("Frame", DecorRoot, {
+		Name = "Garland",
+		Size = UDim2.new(1, -24, 0, 12),
+		Position = UDim2.new(0, 12, 0, 24),
+		BackgroundTransparency = 1,
+		Active = false,
+		ZIndex = 2
+	})
+
+	local GarlandThread = Create("Frame", GarlandBar, {
+		Name = "Thread",
+		Size = UDim2.new(1, 0, 0, 1),
+		Position = UDim2.new(0, 0, 0, 2),
+		BackgroundColor3 = Theme["Color Stroke"],
+		BackgroundTransparency = 0.55,
+		BorderSizePixel = 0,
+		Active = false,
+		ZIndex = 2
+	})
+
+	local GarlandLights = {}
+	local FestivePalette = {
+		Color3.fromRGB(0, 225, 255),   -- Ciano brilhante da identidade
+		Color3.fromRGB(255, 215, 90),   -- Dourado natalino
+		Color3.fromRGB(240, 250, 255),  -- Branco gelo
+		Color3.fromRGB(110, 235, 255),  -- Azul glacial
+		Color3.fromRGB(255, 130, 180)   -- Rosa natalino suave
+	}
+
+	local BulbCount = 18
+	for i = 1, BulbCount do
+		local t = (i - 1) / (BulbCount - 1)
+		local sag = math.sin(t * math.pi) * 3.5
+		local bulbColor = FestivePalette[((i - 1) % #FestivePalette) + 1]
+
+		local Bulb = Create("Frame", GarlandBar, {
+			Name = "Bulb_" .. i,
+			Size = UDim2.fromOffset(5, 5),
+			Position = UDim2.new(t, -2.5, 0, 2 + sag),
+			BackgroundColor3 = bulbColor,
+			BackgroundTransparency = 0.15,
+			BorderSizePixel = 0,
+			Active = false,
+			ZIndex = 3
+		}, {
+			Create("UICorner", { CornerRadius = UDim.new(1, 0) }),
+			Create("UIStroke", {
+				Color = bulbColor,
+				Thickness = 1.2,
+				Transparency = 0.55
+			})
+		})
+
+		table.insert(GarlandLights, {
+			Frame = Bulb,
+			Stroke = Bulb:FindFirstChildOfClass("UIStroke"),
+			BaseColor = bulbColor,
+			Phase = i * 0.45,
+			Speed = 2.4 + (i % 3) * 0.35
+		})
+	end
+
+	-- Mensagem comemorativa elegante na barra superior (sem sobrepor botões)
+	local GreetingPill = Create("Frame", TopBar, {
+		Name = "ChristmasGreeting",
+		Size = UDim2.new(0, 240, 0, 18),
+		Position = UDim2.new(1, -60, 0.5, 0),
+		AnchorPoint = Vector2.new(1, 0.5),
+		BackgroundColor3 = Theme["Color Theme"],
+		BackgroundTransparency = 0.35,
+		Active = false,
+		ZIndex = 4
+	}, {
+		Create("UICorner", { CornerRadius = UDim.new(1, 0) }),
+		Create("UIStroke", {
+			Color = Theme["Color Stroke"],
+			Thickness = 1,
+			Transparency = 0.45
+		}),
+		Create("TextLabel", {
+			Size = UDim2.new(1, -12, 1, 0),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundTransparency = 1,
+			Font = Enum.Font.FredokaOne,
+			Text = "Feliz Natal! 🎄 Obrigado por fazer parte do Lola Hub.",
+			TextColor3 = Theme["Color Text"],
+			TextSize = 8,
+			TextTruncate = Enum.TextTruncate.AtEnd,
+			Active = false,
+			ZIndex = 5
+		})
+	})
+
+	-- Cena natalina: Árvore de Natal detalhada + Presentes no canto inferior direito (não bloqueia cliques)
+	local SceneHolder = Create("Frame", DecorRoot, {
+		Name = "FestiveScene",
+		Size = UDim2.fromOffset(108, 122),
+		Position = UDim2.new(1, -10, 1, -10),
+		AnchorPoint = Vector2.new(1, 1),
+		BackgroundColor3 = Theme["Color Hub 2"],
+		BackgroundTransparency = 0.55,
+		Active = false,
+		ZIndex = 2
+	}, {
+		Create("UICorner", { CornerRadius = UDim.new(0, 10) }),
+		Create("UIStroke", {
+			Color = Theme["Color Stroke"],
+			Thickness = 1,
+			Transparency = 0.65
+		})
+	})
+
+	-- Base de neve sob a árvore e presentes
+	local SnowBase = Create("Frame", SceneHolder, {
+		Name = "SnowBase",
+		Size = UDim2.new(1, -10, 0, 12),
+		Position = UDim2.new(0.5, 0, 1, -6),
+		AnchorPoint = Vector2.new(0.5, 1),
+		BackgroundColor3 = Color3.fromRGB(220, 242, 255),
+		BackgroundTransparency = 0.45,
+		BorderSizePixel = 0,
+		Active = false,
+		ZIndex = 3
+	}, {
+		Create("UICorner", { CornerRadius = UDim.new(1, 0) })
+	})
+
+	-- Halo de brilho suave ao redor da árvore
+	local TreeGlow = Create("Frame", SceneHolder, {
+		Name = "TreeGlow",
+		Size = UDim2.fromOffset(72, 84),
+		Position = UDim2.new(0.54, 0, 0.52, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(0, 210, 255),
+		BackgroundTransparency = 0.88,
+		BorderSizePixel = 0,
+		Active = false,
+		ZIndex = 3
+	}, {
+		Create("UICorner", { CornerRadius = UDim.new(1, 0) })
+	})
+
+	local TreeContainer = Create("Frame", SceneHolder, {
+		Name = "ChristmasTree",
+		Size = UDim2.fromOffset(64, 82),
+		Position = UDim2.new(0.54, 0, 0.85, 0),
+		AnchorPoint = Vector2.new(0.5, 1),
+		BackgroundTransparency = 1,
+		Active = false,
+		ZIndex = 4
+	})
+
+	-- Tronco da árvore
+	Create("Frame", TreeContainer, {
+		Name = "Trunk",
+		Size = UDim2.fromOffset(10, 11),
+		Position = UDim2.new(0.5, 0, 1, 0),
+		AnchorPoint = Vector2.new(0.5, 1),
+		BackgroundColor3 = Color3.fromRGB(85, 52, 32),
+		BorderSizePixel = 0,
+		Active = false,
+		ZIndex = 4
+	}, {
+		Create("UICorner", { CornerRadius = UDim.new(0, 2) })
+	})
+
+	-- Camadas de galhos bem trabalhadas (do topo à base)
+	local BranchLayers = {
+		{ w = 22, h = 15, y = 26, color = Color3.fromRGB(24, 118, 86), trim = Color3.fromRGB(58, 168, 126), z = 7 },
+		{ w = 34, h = 18, y = 37, color = Color3.fromRGB(19, 102, 75), trim = Color3.fromRGB(48, 152, 114), z = 6 },
+		{ w = 46, h = 21, y = 50, color = Color3.fromRGB(15, 86, 64),  trim = Color3.fromRGB(40, 136, 102), z = 5 },
+		{ w = 58, h = 23, y = 64, color = Color3.fromRGB(12, 72, 54),  trim = Color3.fromRGB(34, 122, 92),  z = 4 }
+	}
+
+	for idx, layer in ipairs(BranchLayers) do
+		local Branch = Create("Frame", TreeContainer, {
+			Name = "Branch_" .. idx,
+			Size = UDim2.fromOffset(layer.w, layer.h),
+			Position = UDim2.new(0.5, 0, 0, layer.y),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = layer.color,
+			BorderSizePixel = 0,
+			Active = false,
+			ZIndex = layer.z
+		}, {
+			Create("UICorner", { CornerRadius = UDim.new(0, 7) }),
+			Create("UIStroke", {
+				Color = layer.trim,
+				Thickness = 1,
+				Transparency = 0.35
+			}),
+			-- Detalhe de neve sutil na ponta do galho
+			Create("Frame", {
+				Size = UDim2.new(0.76, 0, 0, 2),
+				Position = UDim2.new(0.5, 0, 1, -2),
+				AnchorPoint = Vector2.new(0.5, 1),
+				BackgroundColor3 = Color3.fromRGB(235, 248, 255),
+				BackgroundTransparency = 0.55,
+				BorderSizePixel = 0,
+				Active = false,
+				ZIndex = layer.z + 1
+			}, {
+				Create("UICorner", { CornerRadius = UDim.new(1, 0) })
+			})
+		})
+	end
+
+	-- Estrela iluminada no topo da árvore
+	local StarHolder = Create("Frame", TreeContainer, {
+		Name = "TopStar",
+		Size = UDim2.fromOffset(14, 14),
+		Position = UDim2.new(0.5, 0, 0, 12),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1,
+		Active = false,
+		ZIndex = 9
+	})
+
+	local StarCore = Create("Frame", StarHolder, {
+		Size = UDim2.fromOffset(8, 8),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(255, 224, 90),
+		BorderSizePixel = 0,
+		Active = false,
+		ZIndex = 10
+	}, {
+		Create("UICorner", { CornerRadius = UDim.new(0, 2) }),
+		Create("UIStroke", {
+			Color = Color3.fromRGB(255, 248, 190),
+			Thickness = 1.2,
+			Transparency = 0.2
+		})
+	})
+
+	local StarRay = Create("Frame", StarHolder, {
+		Size = UDim2.fromOffset(8, 8),
+		Position = UDim2.new(0.5, 0, 0.5, 0),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Rotation = 45,
+		BackgroundColor3 = Color3.fromRGB(255, 210, 70),
+		BackgroundTransparency = 0.2,
+		BorderSizePixel = 0,
+		Active = false,
+		ZIndex = 9
+	}, {
+		Create("UICorner", { CornerRadius = UDim.new(0, 2) })
+	})
+
+	-- Bolas decorativas e luzes suaves na árvore
+	local TreeOrnaments = {
+		{ x = 0.38, y = 0.44, size = 5, color = Color3.fromRGB(0, 220, 255), phase = 0.2 },
+		{ x = 0.64, y = 0.47, size = 5, color = Color3.fromRGB(255, 215, 85), phase = 1.1 },
+		{ x = 0.31, y = 0.60, size = 6, color = Color3.fromRGB(240, 250, 255), phase = 2.0 },
+		{ x = 0.52, y = 0.57, size = 5, color = Color3.fromRGB(255, 115, 165), phase = 2.7 },
+		{ x = 0.70, y = 0.63, size = 6, color = Color3.fromRGB(0, 210, 255), phase = 3.4 },
+		{ x = 0.26, y = 0.76, size = 6, color = Color3.fromRGB(255, 215, 85), phase = 4.1 },
+		{ x = 0.47, y = 0.74, size = 6, color = Color3.fromRGB(115, 235, 255), phase = 4.8 },
+		{ x = 0.68, y = 0.78, size = 6, color = Color3.fromRGB(255, 130, 180), phase = 5.5 }
+	}
+
+	local OrnamentItems = {}
+	for i, orb in ipairs(TreeOrnaments) do
+		local Orb = Create("Frame", TreeContainer, {
+			Name = "Ornament_" .. i,
+			Size = UDim2.fromOffset(orb.size, orb.size),
+			Position = UDim2.fromScale(orb.x, orb.y),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = orb.color,
+			BorderSizePixel = 0,
+			Active = false,
+			ZIndex = 8
+		}, {
+			Create("UICorner", { CornerRadius = UDim.new(1, 0) }),
+			Create("UIStroke", {
+				Color = Color3.fromRGB(255, 255, 255),
+				Thickness = 0.8,
+				Transparency = 0.5
+			})
+		})
+
+		table.insert(OrnamentItems, {
+			Frame = Orb,
+			Phase = orb.phase,
+			Speed = 2.1 + (i % 4) * 0.25
+		})
+	end
+
+	-- Caixas de presentes de diferentes tamanhos, com laço e flutuação suave
+	local function CreateGiftBox(name, sizeX, sizeY, posX, posY, boxColor, ribbonColor, zIndex)
+		local Box = Create("Frame", SceneHolder, {
+			Name = name,
+			Size = UDim2.fromOffset(sizeX, sizeY),
+			Position = UDim2.new(0, posX, 1, posY),
+			AnchorPoint = Vector2.new(0.5, 1),
+			BackgroundColor3 = boxColor,
+			BorderSizePixel = 0,
+			Active = false,
+			ZIndex = zIndex or 8
+		}, {
+			Create("UICorner", { CornerRadius = UDim.new(0, 3) }),
+			Create("UIStroke", {
+				Color = ribbonColor,
+				Thickness = 0.8,
+				Transparency = 0.45
+			}),
+			-- Faixa vertical
+			Create("Frame", {
+				Size = UDim2.new(0, math.max(2, math.floor(sizeX * 0.18)), 1, 0),
+				Position = UDim2.new(0.5, 0, 0.5, 0),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundColor3 = ribbonColor,
+				BorderSizePixel = 0,
+				Active = false,
+				ZIndex = (zIndex or 8) + 1
+			}),
+			-- Faixa horizontal
+			Create("Frame", {
+				Size = UDim2.new(1, 0, 0, math.max(2, math.floor(sizeY * 0.2))),
+				Position = UDim2.new(0.5, 0, 0.5, 0),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundColor3 = ribbonColor,
+				BorderSizePixel = 0,
+				Active = false,
+				ZIndex = (zIndex or 8) + 1
+			}),
+			-- Laço superior
+			Create("Frame", {
+				Size = UDim2.fromOffset(math.max(6, math.floor(sizeX * 0.45)), math.max(3, math.floor(sizeY * 0.16))),
+				Position = UDim2.new(0.5, 0, 0, -1),
+				AnchorPoint = Vector2.new(0.5, 0.5),
+				BackgroundColor3 = ribbonColor,
+				BorderSizePixel = 0,
+				Active = false,
+				ZIndex = (zIndex or 8) + 2
+			}, {
+				Create("UICorner", { CornerRadius = UDim.new(1, 0) })
+			})
+		})
+		return Box
+	end
+
+	local Gift1 = CreateGiftBox("Gift_Small", 11, 10, 16, -9, Color3.fromRGB(0, 185, 235), Color3.fromRGB(255, 220, 95), 8)
+	local Gift2 = CreateGiftBox("Gift_Medium", 15, 13, 30, -8, Color3.fromRGB(25, 95, 145), Color3.fromRGB(130, 240, 255), 9)
+	local Gift3 = CreateGiftBox("Gift_Tall", 12, 15, 86, -8, Color3.fromRGB(220, 65, 95), Color3.fromRGB(255, 225, 110), 8)
+
+	local GiftItems = {
+		{ Frame = Gift1, BaseY = -9, Phase = 0.4, Amp = 1.5 },
+		{ Frame = Gift2, BaseY = -8, Phase = 1.9, Amp = 1.8 },
+		{ Frame = Gift3, BaseY = -8, Phase = 3.2, Amp = 1.4 }
+	}
+
+	-- Pequenos brilhos / estrelas decorativas ao redor da árvore
+	local Sparkles = {}
+	local SparkleCoords = {
+		{ 0.16, 0.24, 5, 0.5 },
+		{ 0.84, 0.28, 6, 1.7 },
+		{ 0.20, 0.56, 4, 2.9 },
+		{ 0.86, 0.52, 5, 4.2 }
+	}
+	for i, sp in ipairs(SparkleCoords) do
+		local dot = Create("Frame", SceneHolder, {
+			Name = "Sparkle_" .. i,
+			Size = UDim2.fromOffset(sp[3], sp[3]),
+			Position = UDim2.fromScale(sp[1], sp[2]),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Rotation = 45,
+			BackgroundColor3 = Color3.fromRGB(255, 240, 160),
+			BorderSizePixel = 0,
+			Active = false,
+			ZIndex = 9
+		}, {
+			Create("UICorner", { CornerRadius = UDim.new(0, 1) })
+		})
+		table.insert(Sparkles, { Frame = dot, Phase = sp[4] })
+	end
+
+	-- Neve contínua pelo painel (diferentes tamanhos e velocidades)
+	local Snowflakes = {}
+	local FlakeCount = 24
+	for i = 1, FlakeCount do
+		local sz = math.random(2, 5)
+		local flake = Create("Frame", DecorRoot, {
+			Name = "Snowflake_" .. i,
+			Size = UDim2.fromOffset(sz, sz),
+			Position = UDim2.fromScale(math.random(), math.random()),
+			BackgroundColor3 = Color3.fromRGB(235, 248, 255),
+			BackgroundTransparency = math.random(20, 65) / 100,
+			BorderSizePixel = 0,
+			Active = false,
+			ZIndex = 1
+		}, {
+			Create("UICorner", { CornerRadius = UDim.new(1, 0) })
+		})
+
+		table.insert(Snowflakes, {
+			Frame = flake,
+			X = math.random(),
+			Y = math.random(),
+			SpeedY = (0.04 + (sz - 2) * 0.018) + (math.random() * 0.025),
+			DriftAmp = 0.008 + (math.random() * 0.012),
+			DriftSpeed = 1.1 + (math.random() * 1.4),
+			Phase = math.random() * math.pi * 2
+		})
+	end
+
+	-- Animação suave de entrada
+	SceneHolder.Position = UDim2.new(1, -10, 1, 20)
+	SceneHolder.BackgroundTransparency = 1
+	CreateTween({ SceneHolder, "Position", UDim2.new(1, -10, 1, -10), 0.65 })
+	CreateTween({ SceneHolder, "BackgroundTransparency", 0.55, 0.65 })
+
+	GreetingPill.Position = UDim2.new(1, -60, -0.5, 0)
+	CreateTween({ GreetingPill, "Position", UDim2.new(1, -60, 0.5, 0), 0.55 })
+
+	-- Loop otimizado único para neve, luzes, estrela, presentes e brilhos
+	local Elapsed = 0
+	local HeartbeatConn
+	HeartbeatConn = RunService.Heartbeat:Connect(function(dt)
+		if not MainFrame.Parent or not ScreenGui.Parent then
+			if HeartbeatConn then
+				HeartbeatConn:Disconnect()
+			end
+			return
+		end
+
+		if not MainFrame.Visible then
+			return
+		end
+
+		Elapsed += dt
+
+		-- Atualiza flocos de neve
+		for _, f in ipairs(Snowflakes) do
+			f.Y += f.SpeedY * dt
+			if f.Y > 1.04 then
+				f.Y = -0.04
+				f.X = math.random()
+			end
+			local xOffset = math.sin(Elapsed * f.DriftSpeed + f.Phase) * f.DriftAmp
+			f.Frame.Position = UDim2.fromScale(math.clamp(f.X + xOffset, 0.01, 0.99), f.Y)
+		end
+
+		-- Luzes da guirlanda
+		for _, light in ipairs(GarlandLights) do
+			local wave = (math.sin(Elapsed * light.Speed + light.Phase) + 1) * 0.5
+			light.Frame.BackgroundTransparency = 0.55 - (wave * 0.48)
+			if light.Stroke then
+				light.Stroke.Transparency = 0.85 - (wave * 0.55)
+			end
+		end
+
+		-- Enfeites da árvore
+		for _, orb in ipairs(OrnamentItems) do
+			local pulse = (math.sin(Elapsed * orb.Speed + orb.Phase) + 1) * 0.5
+			orb.Frame.BackgroundTransparency = 0.45 - (pulse * 0.4)
+		end
+
+		-- Estrela do topo e halo da árvore
+		local starPulse = (math.sin(Elapsed * 3.0) + 1) * 0.5
+		StarRay.Rotation = 45 + math.sin(Elapsed * 1.6) * 14
+		StarCore.BackgroundTransparency = 0.25 - (starPulse * 0.22)
+		TreeGlow.BackgroundTransparency = 0.92 - (starPulse * 0.08)
+
+		-- Flutuação suave dos presentes
+		for _, g in ipairs(GiftItems) do
+			local bob = math.sin(Elapsed * 2.2 + g.Phase) * g.Amp
+			g.Frame.Position = UDim2.new(0, g.Frame.Position.X.Offset, 1, g.BaseY - bob)
+		end
+
+		-- Brilhos ao redor da árvore
+		for _, sp in ipairs(Sparkles) do
+			local sWave = (math.sin(Elapsed * 3.4 + sp.Phase) + 1) * 0.5
+			sp.Frame.BackgroundTransparency = 0.9 - (sWave * 0.78)
+		end
+	end)
+
+	ScreenGui.Destroying:Connect(function()
+		if HeartbeatConn then
+			HeartbeatConn:Disconnect()
+		end
+	end)
+end
+
 function MyLibrary:MakeWindow(Configs)
 	local WTitle = Configs[1] or Configs.Name or Configs.Title or "redz Library V5"
 	local WMiniText = Configs[2] or Configs.SubTitle or "by : redz9999"
@@ -1401,204 +1901,6 @@ function MyLibrary:MakeWindow(Configs)
 	Make("Gradient", MainFrame, {
 		Rotation = 45
 	})MakeDrag(MainFrame)
-
-	local ChristmasGlow = Make("Stroke", MainFrame, nil, Theme["Color Stroke"], 0.8)
-	ChristmasGlow.Transparency = 0.72
-	ChristmasGlow.ZIndex = 20
-
-	-- Decorative Christmas effects are lightweight and stay inside the panel.
-	local FinalMainSize = MainFrame.Size
-	local FinalMainPosition = MainFrame.Position
-	MainFrame.Size = UDim2.fromOffset(UISizeX * 0.94, UISizeY * 0.94)
-	MainFrame.Position = UDim2.new(0.5, -(UISizeX * 0.94) / 2, 0.5, -(UISizeY * 0.94) / 2)
-	task.spawn(function()
-		task.wait(0.08)
-		CreateTween({MainFrame, "Size", FinalMainSize, 0.32, true})
-		CreateTween({MainFrame, "Position", FinalMainPosition, 0.32, true})
-	end)
-
-	local ChristmasFolder = Create("Folder", MainFrame, {
-		Name = "ChristmasEffects"
-	})
-
-	local CornerDetails = Create("Folder", MainFrame, {
-		Name = "ChristmasCorners"
-	})
-	local ChristmasDecorations = Create("Frame", MainFrame, {
-		Name = "ChristmasTreeAndPresents",
-		Size = UDim2.fromOffset(112, 50),
-		Position = UDim2.new(0, 4, 1, -8),
-		AnchorPoint = Vector2.new(0, 1),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ClipsDescendants = false,
-		ZIndex = 20
-	})
-
-	local TreeHolder = Create("Frame", ChristmasDecorations, {
-		Size = UDim2.fromOffset(34, 46),
-		Position = UDim2.new(0.5, -17, 1, -2),
-		AnchorPoint = Vector2.new(0, 1),
-		BackgroundTransparency = 1,
-		ZIndex = 21
-	})
-
-	local TreeStar = Create("Frame", TreeHolder, {
-		Size = UDim2.fromOffset(7, 7),
-		Position = UDim2.new(0.5, 0, 0, 1),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = Color3.fromRGB(255, 215, 120),
-		BackgroundTransparency = 0.05,
-		Rotation = 45,
-		ZIndex = 21
-	})
-
-	local TreeParts = {
-		{13, 11, 7},
-		{21, 12, 16},
-		{29, 13, 26}
-	}
-	for i, Data in ipairs(TreeParts) do
-		local Width, Height, Y = unpack(Data)
-		local Branch = Create("Frame", TreeHolder, {
-			Size = UDim2.fromOffset(Width, Height),
-			Position = UDim2.new(0.5, 0, 0, Y),
-			AnchorPoint = Vector2.new(0.5, 0),
-			BackgroundColor3 = i % 2 == 0 and Color3.fromRGB(20, 112, 72) or Color3.fromRGB(26, 132, 86),
-			BackgroundTransparency = 0.08,
-			ZIndex = 22
-		})Make("Corner", Branch, UDim.new(0.35, 0))
-	end
-
-	local TreeTrunk = Create("Frame", TreeHolder, {
-		Size = UDim2.fromOffset(6, 6),
-		Position = UDim2.new(0.5, 0, 1, -2),
-		AnchorPoint = Vector2.new(0.5, 1),
-		BackgroundColor3 = Color3.fromRGB(118, 79, 48),
-		ZIndex = 22
-	})Make("Corner", TreeTrunk, UDim.new(0.2, 0))
-
-	local OrnamentColors = {
-		Color3.fromRGB(188, 35, 48),
-		Color3.fromRGB(255, 215, 120),
-		Color3.fromRGB(245, 245, 235)
-	}
-	for i = 1, 7 do
-		local Ornament = Create("Frame", TreeHolder, {
-			Size = UDim2.fromOffset(3, 3),
-			Position = UDim2.new(0.5 + math.sin(i * 1.9) * (0.18 + (i % 3) * 0.05), 0, 0, 13 + i * 3),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = OrnamentColors[((i - 1) % #OrnamentColors) + 1],
-			ZIndex = 24
-		})Make("Corner", Ornament, UDim.new(1, 0))
-	end
-
-	local Gifts = {
-		{X = 17, Y = -3, Width = 12, Height = 9, Color = Color3.fromRGB(188, 35, 48), Ribbon = Color3.fromRGB(255, 215, 120)},
-		{X = 30, Y = -12, Width = 10, Height = 11, Color = Color3.fromRGB(28, 125, 78), Ribbon = Color3.fromRGB(245, 245, 235)},
-		{X = 79, Y = -3, Width = 13, Height = 10, Color = Color3.fromRGB(155, 40, 55), Ribbon = Color3.fromRGB(255, 215, 120)}
-	}
-	for _, GiftData in ipairs(Gifts) do
-		local Gift = Create("Frame", ChristmasDecorations, {
-			Size = UDim2.fromOffset(GiftData.Width, GiftData.Height),
-			Position = UDim2.new(0, GiftData.X, 1, GiftData.Y),
-			AnchorPoint = Vector2.new(0, 1),
-			BackgroundColor3 = GiftData.Color,
-			ZIndex = 22
-		})Make("Corner", Gift, UDim.new(0.15, 0))
-
-		Create("Frame", Gift, {
-			Size = UDim2.new(0, 2, 1, 0),
-			Position = UDim2.new(0.5, 0, 0.5, 0),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = GiftData.Ribbon,
-			BorderSizePixel = 0,
-			ZIndex = 23
-		})
-		Create("Frame", Gift, {
-			Size = UDim2.new(1, 0, 0, 2),
-			Position = UDim2.new(0.5, 0, 0.5, 0),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = GiftData.Ribbon,
-			BorderSizePixel = 0,
-			ZIndex = 23
-		})
-		for BowSide = -1, 1, 2 do
-			local Bow = Create("Frame", Gift, {
-				Size = UDim2.fromOffset(4, 3),
-				Position = UDim2.new(0.5, BowSide * 2, 0, 0),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				BackgroundColor3 = GiftData.Ribbon,
-				BorderSizePixel = 0,
-				Rotation = BowSide * -30,
-				ZIndex = 24
-			})
-			Make("Corner", Bow, UDim.new(1, 0))
-		end
-	end
-
-	local CornerPositions = {
-		UDim2.new(0, 7, 0, 7),
-		UDim2.new(1, -7, 0, 7),
-		UDim2.new(0, 7, 1, -7),
-		UDim2.new(1, -7, 1, -7)
-	}
-	for i, Position in ipairs(CornerPositions) do
-		local CornerLight = Create("Frame", CornerDetails, {
-			Size = UDim2.fromOffset(5, 5),
-			Position = Position,
-			AnchorPoint = i == 1 and Vector2.new(0, 0)
-				or i == 2 and Vector2.new(1, 0)
-				or i == 3 and Vector2.new(0, 1)
-				or Vector2.new(1, 1),
-			BackgroundColor3 = i % 2 == 0 and Color3.fromRGB(188, 35, 48) or Color3.fromRGB(28, 125, 78),
-			BackgroundTransparency = 0.35,
-			ZIndex = 20
-		})Make("Corner", CornerLight, UDim.new(1, 0))
-	end
-
-	local SnowConnection
-	local SnowFlakes = {}
-	for i = 1, 16 do
-		local Flake = Create("TextLabel", ChristmasFolder, {
-			Size = UDim2.fromOffset(i % 3 == 0 and 5 or 4, i % 3 == 0 and 5 or 4),
-			Position = UDim2.new(math.random(), -math.random(2, 8) * 0.01, math.random(), 0),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			Text = i % 4 == 0 and "+" or ".",
-			TextColor3 = Color3.fromRGB(255, 255, 255),
-			TextTransparency = 0.35,
-			TextScaled = true,
-			Font = Enum.Font.GothamBold,
-			ZIndex = 2
-		})
-		SnowFlakes[i] = {
-			Instance = Flake,
-			X = math.random(),
-			Y = math.random(),
-			Speed = 0.018 + math.random() * 0.018,
-			Sway = math.random() * math.pi * 2
-		}
-	end
-
-	SnowConnection = RunService.Heartbeat:Connect(function(Delta)
-		for i, Flake in ipairs(SnowFlakes) do
-			Flake.Y = Flake.Y + Flake.Speed * Delta
-			if Flake.Y > 1.08 then
-				Flake.Y = -0.05
-				Flake.X = math.random()
-			end
-			Flake.Sway = Flake.Sway + Delta * 0.7
-			local SwayX = math.sin(Flake.Sway) * 0.006
-			Flake.Instance.Position = UDim2.new(math.clamp(Flake.X + SwayX, 0, 1), 0, Flake.Y, 0)
-		end
-	end)
-
-	MainFrame.AncestryChanged:Connect(function()
-		if not MainFrame:IsDescendantOf(game) then
-			if SnowConnection then SnowConnection:Disconnect() end
-		end
-	end)
 	
 	local MainCorner = Make("Corner", MainFrame)
 	
@@ -1615,6 +1917,9 @@ function MyLibrary:MakeWindow(Configs)
 		BackgroundTransparency = 1,
 		Name = "Top Bar"
 	})
+
+	-- Integra a decoração natalina completa do Lola Hub — Christmas Edition
+	AttachChristmasDecor(MainFrame, TopBar)
 	
 	local Title = InsertTheme(Create("TextLabel", TopBar, {
 		Position = UDim2.new(0, 15, 0.5),
@@ -1643,52 +1948,6 @@ function MyLibrary:MakeWindow(Configs)
 			Name = "SubTitle"
 		}), "DarkText")
 	}), "Text")
-
-	local TitleDecoration = Create("Frame", Title, {
-		Size = UDim2.fromOffset(22, 8),
-		Position = UDim2.new(1, 7, 0.5),
-		AnchorPoint = Vector2.new(0, 0.5),
-		BackgroundTransparency = 1,
-		ZIndex = 3
-	}, {
-		Create("UIListLayout", {
-			FillDirection = "Horizontal",
-			HorizontalAlignment = "Left",
-			VerticalAlignment = "Center",
-			Padding = UDim.new(0, 3)
-		})
-	})
-
-	for i, Color in ipairs({
-		Color3.fromRGB(188, 35, 48),
-		Color3.fromRGB(255, 255, 245),
-		Color3.fromRGB(28, 125, 78)
-	}) do
-		local Light = Create("Frame", TitleDecoration, {
-			Size = UDim2.fromOffset(i == 2 and 4 or 5, i == 2 and 4 or 5),
-			BackgroundColor3 = Color,
-			BackgroundTransparency = 0.15,
-			ZIndex = 3
-		})Make("Corner", Light, UDim.new(1, 0))
-	end
-
-	local TitleLightConnection
-	TitleLightConnection = RunService.Heartbeat:Connect(function()
-		local Phase = tick() * 1.8
-		local LightIndex = 0
-		for _, Light in ipairs(TitleDecoration:GetChildren()) do
-			if Light:IsA("Frame") then
-				LightIndex = LightIndex + 1
-				local Pulse = (math.sin(Phase + LightIndex * 1.7) + 1) * 0.5
-				Light.BackgroundTransparency = 0.05 + (Pulse * 0.35)
-			end
-		end
-	end)
-	TitleDecoration.AncestryChanged:Connect(function()
-		if not TitleDecoration:IsDescendantOf(game) and TitleLightConnection then
-			TitleLightConnection:Disconnect()
-		end
-	end)
 	
 	local MainScroll = InsertTheme(Create("ScrollingFrame", Components, {
 		Size = UDim2.new(0, MyLibrary.Save.TabSize, 1, -TopBar.Size.Y.Offset),
@@ -1713,7 +1972,7 @@ function MyLibrary:MakeWindow(Configs)
 			Padding = UDim.new(0, 5)
 		})
 	}), "ScrollBar")
-
+	
 	local Containers = Create("Frame", Components, {
 		Size = UDim2.new(1, -MainScroll.Size.X.Offset, 1, -TopBar.Size.Y.Offset),
 		AnchorPoint = Vector2.new(1, 1),
@@ -2573,7 +2832,9 @@ end
 			function Dropdown:Add(...)
 				local NewOptions = {...}
 				if type(NewOptions[1]) == "table" then
-					table.foreach(NewOptions[1], AddOption)
+					table.foreach(Option, function(_,Name)
+						AddOption(Name)
+					end)
 				else
 					table.foreach(NewOptions, function(_,Name)
 						AddOption(Name)
@@ -2582,7 +2843,7 @@ end
 			end
 			function Dropdown:Remove(Option)
 				for index, Value in pairs(GetOptions()) do
-					if (type(Option) == "number" and index == Option) or Value.Name == Option then
+					if type(Option) == "number" and index == Option or Value.Name == "Option" then
 						RemoveOption(index, Value.Value)
 					end
 				end
@@ -2591,13 +2852,13 @@ end
 				if type(Option) == "string" then
 					for _,Val in pairs(Options) do
 						if Val.Name == Option then
-							Select(Val)
+							Val.Active()
 						end
 					end
 				elseif type(Option) == "number" then
 					for ind,Val in pairs(Options) do
 						if ind == Option then
-							Select(Val)
+							Val.Active()
 						end
 					end
 				end
@@ -2776,7 +3037,7 @@ end
 				TextColor3 = Theme["Color Text"],
 				ClearTextOnFocus = TClearText,
 				PlaceholderText = TPlaceholderText,
-				Text = type(TDefault) == "string" and TDefault or ""
+				Text = ""
 			}), "Text")
 			
 			local Pencil = Create("ImageLabel", SelectedFrame, {
@@ -2915,3 +3176,4 @@ end
 end
 
 return MyLibrary
+```[cite: 1]
