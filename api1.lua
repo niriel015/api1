@@ -950,9 +950,9 @@ local Funcs = {} do
 		Obj.Visible = Bool ~= nil and Bool or Obj.Visible
 	end
 	
-	function Funcs:ToggleParent(Obj, Parent)
+	function Funcs:ToggleParent(Obj, Bool, Parent)
 		if Bool ~= nil then
-			Obj.Parent = Bool
+			Obj.Parent = Bool and Parent or nil
 		else
 			Obj.Parent = not Obj.Parent and Parent
 		end
@@ -1178,7 +1178,7 @@ end
 AddEle("Corner", function(parent, CornerRadius)
 	local New = SetProps(Create("UICorner", parent, {
 		CornerRadius = CornerRadius or UDim.new(0, 7)
-	}), props)
+	}), nil)
 	return New
 end)
 
@@ -1257,7 +1257,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
 		Name = "Option"
 	})Make("Corner", Frame, UDim.new(0, 6))
 	
-	LabelHolder = Create("Frame", Frame, {
+	local LabelHolder = Create("Frame", Frame, {
 		AutomaticSize = "Y",
 		BackgroundTransparency = 1,
 		Size = HolderSize,
@@ -1344,7 +1344,7 @@ function MyLibrary:SetTheme(NewTheme)
 	SaveJson("redz library V5.json", MyLibrary.Save)
 	Theme = MyLibrary.Themes[NewTheme]
 	
-	Comnection:FireConnection("ThemeChanged", NewTheme)
+	Connection:FireConnection("ThemeChanged", NewTheme)
 	table.foreach(MyLibrary.Instances, function(_,Val)
 		if Val.Type == "Gradient" then
 			Val.Instance.Color = Theme["Color Hub 1"]
@@ -1401,6 +1401,91 @@ function MyLibrary:MakeWindow(Configs)
 	Make("Gradient", MainFrame, {
 		Rotation = 45
 	})MakeDrag(MainFrame)
+
+	local ChristmasGlow = Make("Stroke", MainFrame, nil, Theme["Color Stroke"], 0.8)
+	ChristmasGlow.Transparency = 0.72
+	ChristmasGlow.ZIndex = 20
+
+	-- Decorative Christmas effects are lightweight and stay inside the panel.
+	local FinalMainSize = MainFrame.Size
+	local FinalMainPosition = MainFrame.Position
+	MainFrame.Size = UDim2.fromOffset(UISizeX * 0.94, UISizeY * 0.94)
+	MainFrame.Position = UDim2.new(0.5, -(UISizeX * 0.94) / 2, 0.5, -(UISizeY * 0.94) / 2)
+	task.spawn(function()
+		task.wait(0.08)
+		CreateTween({MainFrame, "Size", FinalMainSize, 0.32, true})
+		CreateTween({MainFrame, "Position", FinalMainPosition, 0.32, true})
+	end)
+
+	local ChristmasFolder = Create("Folder", MainFrame, {
+		Name = "ChristmasEffects"
+	})
+
+	local CornerDetails = Create("Folder", MainFrame, {
+		Name = "ChristmasCorners"
+	})
+	local CornerPositions = {
+		UDim2.new(0, 7, 0, 7),
+		UDim2.new(1, -7, 0, 7),
+		UDim2.new(0, 7, 1, -7),
+		UDim2.new(1, -7, 1, -7)
+	}
+	for i, Position in ipairs(CornerPositions) do
+		local CornerLight = Create("Frame", CornerDetails, {
+			Size = UDim2.fromOffset(5, 5),
+			Position = Position,
+			AnchorPoint = i == 1 and Vector2.new(0, 0)
+				or i == 2 and Vector2.new(1, 0)
+				or i == 3 and Vector2.new(0, 1)
+				or Vector2.new(1, 1),
+			BackgroundColor3 = i % 2 == 0 and Color3.fromRGB(188, 35, 48) or Color3.fromRGB(28, 125, 78),
+			BackgroundTransparency = 0.35,
+			ZIndex = 20
+		})Make("Corner", CornerLight, UDim.new(1, 0))
+	end
+
+	local SnowConnection
+	local SnowFlakes = {}
+	for i = 1, 16 do
+		local Flake = Create("TextLabel", ChristmasFolder, {
+			Size = UDim2.fromOffset(i % 3 == 0 and 5 or 4, i % 3 == 0 and 5 or 4),
+			Position = UDim2.new(math.random(), -math.random(2, 8) * 0.01, math.random(), 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundTransparency = 1,
+			Text = i % 4 == 0 and "+" or ".",
+			TextColor3 = Color3.fromRGB(255, 255, 255),
+			TextTransparency = 0.35,
+			TextScaled = true,
+			Font = Enum.Font.GothamBold,
+			ZIndex = 2
+		})
+		SnowFlakes[i] = {
+			Instance = Flake,
+			X = math.random(),
+			Y = math.random(),
+			Speed = 0.018 + math.random() * 0.018,
+			Sway = math.random() * math.pi * 2
+		}
+	end
+
+	SnowConnection = RunService.Heartbeat:Connect(function(Delta)
+		for i, Flake in ipairs(SnowFlakes) do
+			Flake.Y = Flake.Y + Flake.Speed * Delta
+			if Flake.Y > 1.08 then
+				Flake.Y = -0.05
+				Flake.X = math.random()
+			end
+			Flake.Sway = Flake.Sway + Delta * 0.7
+			local SwayX = math.sin(Flake.Sway) * 0.006
+			Flake.Instance.Position = UDim2.new(math.clamp(Flake.X + SwayX, 0, 1), 0, Flake.Y, 0)
+		end
+	end)
+
+	MainFrame.AncestryChanged:Connect(function()
+		if not MainFrame:IsDescendantOf(game) then
+			if SnowConnection then SnowConnection:Disconnect() end
+		end
+	end)
 	
 	local MainCorner = Make("Corner", MainFrame)
 	
@@ -1445,6 +1530,52 @@ function MyLibrary:MakeWindow(Configs)
 			Name = "SubTitle"
 		}), "DarkText")
 	}), "Text")
+
+	local TitleDecoration = Create("Frame", Title, {
+		Size = UDim2.fromOffset(22, 8),
+		Position = UDim2.new(1, 7, 0.5),
+		AnchorPoint = Vector2.new(0, 0.5),
+		BackgroundTransparency = 1,
+		ZIndex = 3
+	}, {
+		Create("UIListLayout", {
+			FillDirection = "Horizontal",
+			HorizontalAlignment = "Left",
+			VerticalAlignment = "Center",
+			Padding = UDim.new(0, 3)
+		})
+	})
+
+	for i, Color in ipairs({
+		Color3.fromRGB(188, 35, 48),
+		Color3.fromRGB(255, 255, 245),
+		Color3.fromRGB(28, 125, 78)
+	}) do
+		local Light = Create("Frame", TitleDecoration, {
+			Size = UDim2.fromOffset(i == 2 and 4 or 5, i == 2 and 4 or 5),
+			BackgroundColor3 = Color,
+			BackgroundTransparency = 0.15,
+			ZIndex = 3
+		})Make("Corner", Light, UDim.new(1, 0))
+	end
+
+	local TitleLightConnection
+	TitleLightConnection = RunService.Heartbeat:Connect(function()
+		local Phase = tick() * 1.8
+		local LightIndex = 0
+		for _, Light in ipairs(TitleDecoration:GetChildren()) do
+			if Light:IsA("Frame") then
+				LightIndex = LightIndex + 1
+				local Pulse = (math.sin(Phase + LightIndex * 1.7) + 1) * 0.5
+				Light.BackgroundTransparency = 0.05 + (Pulse * 0.35)
+			end
+		end
+	end)
+	TitleDecoration.AncestryChanged:Connect(function()
+		if not TitleDecoration:IsDescendantOf(game) and TitleLightConnection then
+			TitleLightConnection:Disconnect()
+		end
+	end)
 	
 	local MainScroll = InsertTheme(Create("ScrollingFrame", Components, {
 		Size = UDim2.new(0, MyLibrary.Save.TabSize, 1, -TopBar.Size.Y.Offset),
@@ -2329,9 +2460,7 @@ end
 			function Dropdown:Add(...)
 				local NewOptions = {...}
 				if type(NewOptions[1]) == "table" then
-					table.foreach(Option, function(_,Name)
-						AddOption(Name)
-					end)
+					table.foreach(NewOptions[1], AddOption)
 				else
 					table.foreach(NewOptions, function(_,Name)
 						AddOption(Name)
@@ -2340,7 +2469,7 @@ end
 			end
 			function Dropdown:Remove(Option)
 				for index, Value in pairs(GetOptions()) do
-					if type(Option) == "number" and index == Option or Value.Name == "Option" then
+					if (type(Option) == "number" and index == Option) or Value.Name == Option then
 						RemoveOption(index, Value.Value)
 					end
 				end
@@ -2349,13 +2478,13 @@ end
 				if type(Option) == "string" then
 					for _,Val in pairs(Options) do
 						if Val.Name == Option then
-							Val.Active()
+							Select(Val)
 						end
 					end
 				elseif type(Option) == "number" then
 					for ind,Val in pairs(Options) do
 						if ind == Option then
-							Val.Active()
+							Select(Val)
 						end
 					end
 				end
@@ -2534,7 +2663,7 @@ end
 				TextColor3 = Theme["Color Text"],
 				ClearTextOnFocus = TClearText,
 				PlaceholderText = TPlaceholderText,
-				Text = ""
+				Text = type(TDefault) == "string" and TDefault or ""
 			}), "Text")
 			
 			local Pencil = Create("ImageLabel", SelectedFrame, {
