@@ -1424,6 +1424,101 @@ function MyLibrary:MakeWindow(Configs)
 	local CornerDetails = Create("Folder", MainFrame, {
 		Name = "ChristmasCorners"
 	})
+	local ChristmasDecorations = Create("Folder", MainFrame, {
+		Name = "ChristmasTreeAndPresents"
+	})
+
+	local TreeHolder = Create("Frame", ChristmasDecorations, {
+		Size = UDim2.fromOffset(34, 48),
+		Position = UDim2.new(0, 12, 1, -12),
+		AnchorPoint = Vector2.new(0, 1),
+		BackgroundTransparency = 1,
+		ZIndex = 20
+	})
+
+	local TreeStar = Create("Frame", TreeHolder, {
+		Size = UDim2.fromOffset(7, 7),
+		Position = UDim2.new(0.5, 0, 0, 1),
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundColor3 = Color3.fromRGB(255, 215, 120),
+		BackgroundTransparency = 0.05,
+		Rotation = 45,
+		ZIndex = 21
+	})
+
+	local TreeParts = {
+		{8, 12, 0, 7},
+		{13, 13, 0, 16},
+		{18, 14, 0, 25},
+		{23, 13, 0, 34}
+	}
+	for i, Data in ipairs(TreeParts) do
+		local Width, Height, _, Y = unpack(Data)
+		local Branch = Create("Frame", TreeHolder, {
+			Size = UDim2.fromOffset(Width, Height),
+			Position = UDim2.new(0.5, 0, 0, Y),
+			AnchorPoint = Vector2.new(0.5, 0),
+			BackgroundColor3 = i % 2 == 0 and Color3.fromRGB(20, 112, 72) or Color3.fromRGB(26, 132, 86),
+			BackgroundTransparency = 0.08,
+			ZIndex = 20
+		})Make("Corner", Branch, UDim.new(0.35, 0))
+	end
+
+	local TreeTrunk = Create("Frame", TreeHolder, {
+		Size = UDim2.fromOffset(7, 7),
+		Position = UDim2.new(0.5, 0, 1, -2),
+		AnchorPoint = Vector2.new(0.5, 1),
+		BackgroundColor3 = Color3.fromRGB(118, 79, 48),
+		ZIndex = 20
+	})Make("Corner", TreeTrunk, UDim.new(0.2, 0))
+
+	local OrnamentColors = {
+		Color3.fromRGB(188, 35, 48),
+		Color3.fromRGB(255, 215, 120),
+		Color3.fromRGB(245, 245, 235)
+	}
+	for i = 1, 7 do
+		local Ornament = Create("Frame", TreeHolder, {
+			Size = UDim2.fromOffset(3, 3),
+			Position = UDim2.new(0.5 + math.sin(i * 1.9) * (0.18 + (i % 3) * 0.05), 0, 0, 12 + i * 4),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = OrnamentColors[((i - 1) % #OrnamentColors) + 1],
+			ZIndex = 22
+		})Make("Corner", Ornament, UDim.new(1, 0))
+	end
+
+	local Gifts = {
+		{X = 48, Y = -10, Width = 12, Height = 10, Color = Color3.fromRGB(188, 35, 48), Ribbon = Color3.fromRGB(255, 215, 120)},
+		{X = 62, Y = -8, Width = 9, Height = 13, Color = Color3.fromRGB(28, 125, 78), Ribbon = Color3.fromRGB(245, 245, 235)},
+		{X = 73, Y = -10, Width = 11, Height = 8, Color = Color3.fromRGB(155, 40, 55), Ribbon = Color3.fromRGB(255, 215, 120)}
+	}
+	for _, GiftData in ipairs(Gifts) do
+		local Gift = Create("Frame", ChristmasDecorations, {
+			Size = UDim2.fromOffset(GiftData.Width, GiftData.Height),
+			Position = UDim2.new(0, GiftData.X, 1, GiftData.Y),
+			AnchorPoint = Vector2.new(0, 1),
+			BackgroundColor3 = GiftData.Color,
+			ZIndex = 20
+		})Make("Corner", Gift, UDim.new(0.15, 0))
+
+		Create("Frame", Gift, {
+			Size = UDim2.new(0, 2, 1, 0),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = GiftData.Ribbon,
+			BorderSizePixel = 0,
+			ZIndex = 21
+		})
+		Create("Frame", Gift, {
+			Size = UDim2.new(1, 0, 0, 2),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BackgroundColor3 = GiftData.Ribbon,
+			BorderSizePixel = 0,
+			ZIndex = 21
+		})
+	end
+
 	local CornerPositions = {
 		UDim2.new(0, 7, 0, 7),
 		UDim2.new(1, -7, 0, 7),
