@@ -5,7 +5,11 @@ local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local CoreGui = game:GetService("CoreGui")
 local Players = game:GetService("Players")
-local Player = Players.LocalPlayer or Players.PlayerAdded:Wait()
+local Player = Players.LocalPlayer
+if not Player then
+	Players:GetPropertyChangedSignal("LocalPlayer"):Wait()
+	Player = Players.LocalPlayer
+end
 local PlayerMouse = Player:GetMouse()
 
 local function GetSafeGuiParent()
@@ -44,9 +48,9 @@ local MyLibrary = {
             ["Color Text"] = Color3.fromRGB(240, 250, 255),    -- Branco azulado suave
             ["Color Dark Text"] = Color3.fromRGB(130, 170, 190) -- Texto secundário azulado
         },
-	},
+},
 	Info = {
-		Version = "1.1.0-Christmas"
+		Version = "1.1.0"
 	},
 	Save = {
 		UISize = {550, 380},
@@ -891,6 +895,14 @@ local UIScale = ViewportSize.Y / 450
 local Settings = MyLibrary.Settings
 local Flags = MyLibrary.Flags
 
+local function VerifyTheme(ThemeName)
+	for name,_ in pairs(MyLibrary.Themes) do
+		if name == ThemeName then
+			return true
+		end
+	end
+end
+
 local SetProps, SetChildren, InsertTheme, Create do
 	InsertTheme = function(Instance, Type)
 		table.insert(MyLibrary.Instances, {
@@ -941,15 +953,18 @@ local SetProps, SetChildren, InsertTheme, Create do
 	end
 	
 	local function Save(file)
-		if readfile and isfile and isfile(file) then
-			local okRead, content = pcall(readfile, file)
-			if not okRead or type(content) ~= "string" then return end
-			local okDecode, decode = pcall(HttpService.JSONDecode, HttpService, content)
-			
-			if okDecode and type(decode) == "table" then
-				if rawget(decode, "UISize") then MyLibrary.Save["UISize"] = decode["UISize"] end
-				if rawget(decode, "TabSize") then MyLibrary.Save["TabSize"] = decode["TabSize"] end
-				if rawget(decode, "Theme") and VerifyTheme(decode["Theme"]) then MyLibrary.Save["Theme"] = decode["Theme"] end
+		if readfile and isfile then
+			local okIs, exists = pcall(isfile, file)
+			if okIs and exists then
+				local okRead, raw = pcall(readfile, file)
+				if okRead and type(raw) == "string" then
+					local okDec, decode = pcall(HttpService.JSONDecode, HttpService, raw)
+					if okDec and type(decode) == "table" then
+						if rawget(decode, "UISize") then MyLibrary.Save["UISize"] = decode["UISize"] end
+						if rawget(decode, "TabSize") then MyLibrary.Save["TabSize"] = decode["TabSize"] end
+						if rawget(decode, "Theme") and VerifyTheme(decode["Theme"]) then MyLibrary.Save["Theme"] = decode["Theme"] end
+					end
+				end
 			end
 		end
 	end
@@ -977,9 +992,9 @@ local Funcs = {} do
 		Obj.Visible = Bool ~= nil and Bool or Obj.Visible
 	end
 	
-	function Funcs:ToggleParent(Obj, Parent)
+	function Funcs:ToggleParent(Obj, Parent, Bool)
 		if Bool ~= nil then
-			Obj.Parent = Bool
+			Obj.Parent = Bool and Parent or nil
 		else
 			Obj.Parent = not Obj.Parent and Parent
 		end
@@ -990,7 +1005,10 @@ local Funcs = {} do
 		
 		function Connected:Disconnect()
 			if self.Connected then
-				table.remove(ConnectedFuncs, table.find(ConnectedFuncs, self.Function))
+				local idx = table.find(ConnectedFuncs, self.Function)
+				if idx then
+					table.remove(ConnectedFuncs, idx)
+				end
 				self.Connected = false
 			end
 		end
@@ -1048,8 +1066,9 @@ local Connections, Connection = {}, MyLibrary.Connection do
 	end
 	
 	function Connection:FireConnection(CoName, ...)
-		local Connection = type(CoName) == "string" and Connections[CoName] or Connections[CoName.Name]
-		for _,Func in pairs(Connection) do
+		local ConnList = type(CoName) == "string" and Connections[CoName] or Connections[CoName.Name]
+		if not ConnList then return end
+		for _,Func in pairs(ConnList) do
 			task.spawn(Func, ...)
 		end
 	end
@@ -1084,8 +1103,8 @@ local GetFlag, SetFlag, CheckFlag do
 			end)
 			
 			if Success then
-				local Success = pcall(writefile, ScriptFile, Encoded)
-				if Success then
+				local okWrite = pcall(writefile, ScriptFile, Encoded)
+				if okWrite then
 					Connection:FireConnection("FileSaved", "Script-Flags", ScriptFile, Encoded)
 				end
 			end
@@ -1176,14 +1195,6 @@ local function MakeDrag(Instance)
 		end)
 	end)
 	return Instance
-end
-
-local function VerifyTheme(Theme)
-	for name,_ in pairs(MyLibrary.Themes) do
-		if name == Theme then
-			return true
-		end
-	end
 end
 
 local function SaveJson(FileName, save)
@@ -1288,7 +1299,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
 		Name = "Option"
 	})Make("Corner", Frame, UDim.new(0, 6))
 	
-	LabelHolder = Create("Frame", Frame, {
+	local LabelHolder = Create("Frame", Frame, {
 		AutomaticSize = "Y",
 		BackgroundTransparency = 1,
 		Size = HolderSize,
@@ -1400,495 +1411,6 @@ function MyLibrary:SetScale(NewScale)
 	UIScale, ScreenGui.Scale.Scale = NewScale, NewScale
 end
 
--- ============================================================================
--- 🎄 LOLA HUB — CHRISTMAS EDITION (DECORAÇÃO, ÁRVORE, PRESENTES, NEVE & LUZES)
--- ============================================================================
-local function AttachChristmasDecor(MainFrame, TopBar)
-	local DecorRoot = Create("Frame", MainFrame, {
-		Name = "ChristmasDecor",
-		Size = UDim2.fromScale(1, 1),
-		Position = UDim2.fromScale(0, 0),
-		BackgroundTransparency = 1,
-		ClipsDescendants = true,
-		Active = false,
-		ZIndex = 1
-	})
-
-	-- Garlanda / guirlanda luminosa superior integrada ao ciano e azul-noite do tema
-	local GarlandBar = Create("Frame", DecorRoot, {
-		Name = "Garland",
-		Size = UDim2.new(1, -24, 0, 12),
-		Position = UDim2.new(0, 12, 0, 24),
-		BackgroundTransparency = 1,
-		Active = false,
-		ZIndex = 2
-	})
-
-	Create("Frame", GarlandBar, {
-		Name = "Thread",
-		Size = UDim2.new(1, 0, 0, 1),
-		Position = UDim2.new(0, 0, 0, 2),
-		BackgroundColor3 = Theme["Color Stroke"],
-		BackgroundTransparency = 0.55,
-		BorderSizePixel = 0,
-		Active = false,
-		ZIndex = 2
-	})
-
-	local GarlandLights = {}
-	local FestivePalette = {
-		Color3.fromRGB(0, 225, 255),   -- Ciano brilhante da identidade
-		Color3.fromRGB(255, 215, 90),   -- Dourado natalino
-		Color3.fromRGB(240, 250, 255),  -- Branco gelo
-		Color3.fromRGB(110, 235, 255),  -- Azul glacial
-		Color3.fromRGB(255, 130, 180)   -- Rosa natalino suave
-	}
-
-	local BulbCount = 18
-	for i = 1, BulbCount do
-		local t = (i - 1) / (BulbCount - 1)
-		local sag = math.sin(t * math.pi) * 3.5
-		local bulbColor = FestivePalette[((i - 1) % #FestivePalette) + 1]
-
-		local Bulb = Create("Frame", GarlandBar, {
-			Name = "Bulb_" .. i,
-			Size = UDim2.fromOffset(5, 5),
-			Position = UDim2.new(t, -2.5, 0, 2 + sag),
-			BackgroundColor3 = bulbColor,
-			BackgroundTransparency = 0.15,
-			BorderSizePixel = 0,
-			Active = false,
-			ZIndex = 3
-		}, {
-			Create("UICorner", { CornerRadius = UDim.new(1, 0) }),
-			Create("UIStroke", {
-				Color = bulbColor,
-				Thickness = 1.2,
-				Transparency = 0.55
-			})
-		})
-
-		table.insert(GarlandLights, {
-			Frame = Bulb,
-			Stroke = Bulb:FindFirstChildOfClass("UIStroke"),
-			BaseColor = bulbColor,
-			Phase = i * 0.45,
-			Speed = 2.4 + (i % 3) * 0.35
-		})
-	end
-
-	-- Mensagem comemorativa elegante na barra superior (sem sobrepor botões)
-	local GreetingPill = Create("Frame", TopBar, {
-		Name = "ChristmasGreeting",
-		Size = UDim2.new(0, 240, 0, 18),
-		Position = UDim2.new(1, -60, 0.5, 0),
-		AnchorPoint = Vector2.new(1, 0.5),
-		BackgroundColor3 = Theme["Color Theme"],
-		BackgroundTransparency = 0.35,
-		Active = false,
-		ZIndex = 4
-	}, {
-		Create("UICorner", { CornerRadius = UDim.new(1, 0) }),
-		Create("UIStroke", {
-			Color = Theme["Color Stroke"],
-			Thickness = 1,
-			Transparency = 0.45
-		}),
-		Create("TextLabel", {
-			Size = UDim2.new(1, -12, 1, 0),
-			Position = UDim2.new(0.5, 0, 0.5, 0),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundTransparency = 1,
-			Font = Enum.Font.FredokaOne,
-			Text = "Feliz Natal! 🎄 Obrigado por fazer parte do Lola Hub.",
-			TextColor3 = Theme["Color Text"],
-			TextSize = 8,
-			TextTruncate = Enum.TextTruncate.AtEnd,
-			Active = false,
-			ZIndex = 5
-		})
-	})
-
-	-- Cena natalina: Árvore de Natal detalhada + Presentes no canto inferior direito (não bloqueia cliques)
-	local SceneHolder = Create("Frame", DecorRoot, {
-		Name = "FestiveScene",
-		Size = UDim2.fromOffset(108, 122),
-		Position = UDim2.new(1, -10, 1, -10),
-		AnchorPoint = Vector2.new(1, 1),
-		BackgroundColor3 = Theme["Color Hub 2"],
-		BackgroundTransparency = 0.55,
-		Active = false,
-		ZIndex = 2
-	}, {
-		Create("UICorner", { CornerRadius = UDim.new(0, 10) }),
-		Create("UIStroke", {
-			Color = Theme["Color Stroke"],
-			Thickness = 1,
-			Transparency = 0.65
-		})
-	})
-
-	-- Base de neve sob a árvore e presentes
-	Create("Frame", SceneHolder, {
-		Name = "SnowBase",
-		Size = UDim2.new(1, -10, 0, 12),
-		Position = UDim2.new(0.5, 0, 1, -6),
-		AnchorPoint = Vector2.new(0.5, 1),
-		BackgroundColor3 = Color3.fromRGB(220, 242, 255),
-		BackgroundTransparency = 0.45,
-		BorderSizePixel = 0,
-		Active = false,
-		ZIndex = 3
-	}, {
-		Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-	})
-
-	-- Halo de brilho suave ao redor da árvore
-	local TreeGlow = Create("Frame", SceneHolder, {
-		Name = "TreeGlow",
-		Size = UDim2.fromOffset(72, 84),
-		Position = UDim2.new(0.54, 0, 0.52, 0),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = Color3.fromRGB(0, 210, 255),
-		BackgroundTransparency = 0.88,
-		BorderSizePixel = 0,
-		Active = false,
-		ZIndex = 3
-	}, {
-		Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-	})
-
-	local TreeContainer = Create("Frame", SceneHolder, {
-		Name = "ChristmasTree",
-		Size = UDim2.fromOffset(64, 82),
-		Position = UDim2.new(0.54, 0, 0.85, 0),
-		AnchorPoint = Vector2.new(0.5, 1),
-		BackgroundTransparency = 1,
-		Active = false,
-		ZIndex = 4
-	})
-
-	-- Tronco da árvore
-	Create("Frame", TreeContainer, {
-		Name = "Trunk",
-		Size = UDim2.fromOffset(10, 11),
-		Position = UDim2.new(0.5, 0, 1, 0),
-		AnchorPoint = Vector2.new(0.5, 1),
-		BackgroundColor3 = Color3.fromRGB(85, 52, 32),
-		BorderSizePixel = 0,
-		Active = false,
-		ZIndex = 4
-	}, {
-		Create("UICorner", { CornerRadius = UDim.new(0, 2) })
-	})
-
-	-- Camadas de galhos bem trabalhadas (do topo à base)
-	local BranchLayers = {
-		{ w = 22, h = 15, y = 26, color = Color3.fromRGB(24, 118, 86), trim = Color3.fromRGB(58, 168, 126), z = 7 },
-		{ w = 34, h = 18, y = 37, color = Color3.fromRGB(19, 102, 75), trim = Color3.fromRGB(48, 152, 114), z = 6 },
-		{ w = 46, h = 21, y = 50, color = Color3.fromRGB(15, 86, 64),  trim = Color3.fromRGB(40, 136, 102), z = 5 },
-		{ w = 58, h = 23, y = 64, color = Color3.fromRGB(12, 72, 54),  trim = Color3.fromRGB(34, 122, 92),  z = 4 }
-	}
-
-	for idx, layer in ipairs(BranchLayers) do
-		Create("Frame", TreeContainer, {
-			Name = "Branch_" .. idx,
-			Size = UDim2.fromOffset(layer.w, layer.h),
-			Position = UDim2.new(0.5, 0, 0, layer.y),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = layer.color,
-			BorderSizePixel = 0,
-			Active = false,
-			ZIndex = layer.z
-		}, {
-			Create("UICorner", { CornerRadius = UDim.new(0, 7) }),
-			Create("UIStroke", {
-				Color = layer.trim,
-				Thickness = 1,
-				Transparency = 0.35
-			}),
-			Create("Frame", {
-				Size = UDim2.new(0.76, 0, 0, 2),
-				Position = UDim2.new(0.5, 0, 1, -2),
-				AnchorPoint = Vector2.new(0.5, 1),
-				BackgroundColor3 = Color3.fromRGB(235, 248, 255),
-				BackgroundTransparency = 0.55,
-				BorderSizePixel = 0,
-				Active = false,
-				ZIndex = layer.z + 1
-			}, {
-				Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-			})
-		})
-	end
-
-	-- Estrela iluminada no topo da árvore
-	local StarHolder = Create("Frame", TreeContainer, {
-		Name = "TopStar",
-		Size = UDim2.fromOffset(14, 14),
-		Position = UDim2.new(0.5, 0, 0, 12),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundTransparency = 1,
-		Active = false,
-		ZIndex = 9
-	})
-
-	local StarCore = Create("Frame", StarHolder, {
-		Size = UDim2.fromOffset(8, 8),
-		Position = UDim2.new(0.5, 0, 0.5, 0),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		BackgroundColor3 = Color3.fromRGB(255, 224, 90),
-		BorderSizePixel = 0,
-		Active = false,
-		ZIndex = 10
-	}, {
-		Create("UICorner", { CornerRadius = UDim.new(0, 2) }),
-		Create("UIStroke", {
-			Color = Color3.fromRGB(255, 248, 190),
-			Thickness = 1.2,
-			Transparency = 0.2
-		})
-	})
-
-	local StarRay = Create("Frame", StarHolder, {
-		Size = UDim2.fromOffset(8, 8),
-		Position = UDim2.new(0.5, 0, 0.5, 0),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Rotation = 45,
-		BackgroundColor3 = Color3.fromRGB(255, 210, 70),
-		BackgroundTransparency = 0.2,
-		BorderSizePixel = 0,
-		Active = false,
-		ZIndex = 9
-	}, {
-		Create("UICorner", { CornerRadius = UDim.new(0, 2) })
-	})
-
-	-- Bolas decorativas e luzes suaves na árvore
-	local TreeOrnaments = {
-		{ x = 0.38, y = 0.44, size = 5, color = Color3.fromRGB(0, 220, 255), phase = 0.2 },
-		{ x = 0.64, y = 0.47, size = 5, color = Color3.fromRGB(255, 215, 85), phase = 1.1 },
-		{ x = 0.31, y = 0.60, size = 6, color = Color3.fromRGB(240, 250, 255), phase = 2.0 },
-		{ x = 0.52, y = 0.57, size = 5, color = Color3.fromRGB(255, 115, 165), phase = 2.7 },
-		{ x = 0.70, y = 0.63, size = 6, color = Color3.fromRGB(0, 210, 255), phase = 3.4 },
-		{ x = 0.26, y = 0.76, size = 6, color = Color3.fromRGB(255, 215, 85), phase = 4.1 },
-		{ x = 0.47, y = 0.74, size = 6, color = Color3.fromRGB(115, 235, 255), phase = 4.8 },
-		{ x = 0.68, y = 0.78, size = 6, color = Color3.fromRGB(255, 130, 180), phase = 5.5 }
-	}
-
-	local OrnamentItems = {}
-	for i, orb in ipairs(TreeOrnaments) do
-		local Orb = Create("Frame", TreeContainer, {
-			Name = "Ornament_" .. i,
-			Size = UDim2.fromOffset(orb.size, orb.size),
-			Position = UDim2.fromScale(orb.x, orb.y),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			BackgroundColor3 = orb.color,
-			BorderSizePixel = 0,
-			Active = false,
-			ZIndex = 8
-		}, {
-			Create("UICorner", { CornerRadius = UDim.new(1, 0) }),
-			Create("UIStroke", {
-				Color = Color3.fromRGB(255, 255, 255),
-				Thickness = 0.8,
-				Transparency = 0.5
-			})
-		})
-
-		table.insert(OrnamentItems, {
-			Frame = Orb,
-			Phase = orb.phase,
-			Speed = 2.1 + (i % 4) * 0.25
-		})
-	end
-
-	-- Caixas de presentes de diferentes tamanhos, com laço e flutuação suave
-	local function CreateGiftBox(name, sizeX, sizeY, posX, posY, boxColor, ribbonColor, zIndex)
-		local Box = Create("Frame", SceneHolder, {
-			Name = name,
-			Size = UDim2.fromOffset(sizeX, sizeY),
-			Position = UDim2.new(0, posX, 1, posY),
-			AnchorPoint = Vector2.new(0.5, 1),
-			BackgroundColor3 = boxColor,
-			BorderSizePixel = 0,
-			Active = false,
-			ZIndex = zIndex or 8
-		}, {
-			Create("UICorner", { CornerRadius = UDim.new(0, 3) }),
-			Create("UIStroke", {
-				Color = ribbonColor,
-				Thickness = 0.8,
-				Transparency = 0.45
-			}),
-			Create("Frame", {
-				Size = UDim2.new(0, math.max(2, math.floor(sizeX * 0.18)), 1, 0),
-				Position = UDim2.new(0.5, 0, 0.5, 0),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				BackgroundColor3 = ribbonColor,
-				BorderSizePixel = 0,
-				Active = false,
-				ZIndex = (zIndex or 8) + 1
-			}),
-			Create("Frame", {
-				Size = UDim2.new(1, 0, 0, math.max(2, math.floor(sizeY * 0.2))),
-				Position = UDim2.new(0.5, 0, 0.5, 0),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				BackgroundColor3 = ribbonColor,
-				BorderSizePixel = 0,
-				Active = false,
-				ZIndex = (zIndex or 8) + 1
-			}),
-			Create("Frame", {
-				Size = UDim2.fromOffset(math.max(6, math.floor(sizeX * 0.45)), math.max(3, math.floor(sizeY * 0.16))),
-				Position = UDim2.new(0.5, 0, 0, -1),
-				AnchorPoint = Vector2.new(0.5, 0.5),
-				BackgroundColor3 = ribbonColor,
-				BorderSizePixel = 0,
-				Active = false,
-				ZIndex = (zIndex or 8) + 2
-			}, {
-				Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-			})
-		})
-		return Box
-	end
-
-	local Gift1 = CreateGiftBox("Gift_Small", 11, 10, 16, -9, Color3.fromRGB(0, 185, 235), Color3.fromRGB(255, 220, 95), 8)
-	local Gift2 = CreateGiftBox("Gift_Medium", 15, 13, 30, -8, Color3.fromRGB(25, 95, 145), Color3.fromRGB(130, 240, 255), 9)
-	local Gift3 = CreateGiftBox("Gift_Tall", 12, 15, 86, -8, Color3.fromRGB(220, 65, 95), Color3.fromRGB(255, 225, 110), 8)
-
-	local GiftItems = {
-		{ Frame = Gift1, BaseY = -9, Phase = 0.4, Amp = 1.5 },
-		{ Frame = Gift2, BaseY = -8, Phase = 1.9, Amp = 1.8 },
-		{ Frame = Gift3, BaseY = -8, Phase = 3.2, Amp = 1.4 }
-	}
-
-	-- Pequenos brilhos / estrelas decorativas ao redor da árvore
-	local Sparkles = {}
-	local SparkleCoords = {
-		{ 0.16, 0.24, 5, 0.5 },
-		{ 0.84, 0.28, 6, 1.7 },
-		{ 0.20, 0.56, 4, 2.9 },
-		{ 0.86, 0.52, 5, 4.2 }
-	}
-	for i, sp in ipairs(SparkleCoords) do
-		local dot = Create("Frame", SceneHolder, {
-			Name = "Sparkle_" .. i,
-			Size = UDim2.fromOffset(sp[3], sp[3]),
-			Position = UDim2.fromScale(sp[1], sp[2]),
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Rotation = 45,
-			BackgroundColor3 = Color3.fromRGB(255, 240, 160),
-			BorderSizePixel = 0,
-			Active = false,
-			ZIndex = 9
-		}, {
-			Create("UICorner", { CornerRadius = UDim.new(0, 1) })
-		})
-		table.insert(Sparkles, { Frame = dot, Phase = sp[4] })
-	end
-
-	-- Neve contínua pelo painel (diferentes tamanhos e velocidades)
-	local Snowflakes = {}
-	local FlakeCount = 24
-	for i = 1, FlakeCount do
-		local sz = math.random(2, 5)
-		local flake = Create("Frame", DecorRoot, {
-			Name = "Snowflake_" .. i,
-			Size = UDim2.fromOffset(sz, sz),
-			Position = UDim2.fromScale(math.random(), math.random()),
-			BackgroundColor3 = Color3.fromRGB(235, 248, 255),
-			BackgroundTransparency = math.random(20, 65) / 100,
-			BorderSizePixel = 0,
-			Active = false,
-			ZIndex = 1
-		}, {
-			Create("UICorner", { CornerRadius = UDim.new(1, 0) })
-		})
-
-		table.insert(Snowflakes, {
-			Frame = flake,
-			X = math.random(),
-			Y = math.random(),
-			SpeedY = (0.04 + (sz - 2) * 0.018) + (math.random() * 0.025),
-			DriftAmp = 0.008 + (math.random() * 0.012),
-			DriftSpeed = 1.1 + (math.random() * 1.4),
-			Phase = math.random() * math.pi * 2
-		})
-	end
-
-	-- Animação suave de entrada
-	SceneHolder.Position = UDim2.new(1, -10, 1, 20)
-	SceneHolder.BackgroundTransparency = 1
-	CreateTween({ SceneHolder, "Position", UDim2.new(1, -10, 1, -10), 0.65 })
-	CreateTween({ SceneHolder, "BackgroundTransparency", 0.55, 0.65 })
-
-	GreetingPill.Position = UDim2.new(1, -60, -0.5, 0)
-	CreateTween({ GreetingPill, "Position", UDim2.new(1, -60, 0.5, 0), 0.55 })
-
-	local Elapsed = 0
-	local HeartbeatConn
-	HeartbeatConn = RunService.Heartbeat:Connect(function(dt)
-		if not MainFrame.Parent or not ScreenGui.Parent then
-			if HeartbeatConn then
-				HeartbeatConn:Disconnect()
-			end
-			return
-		end
-
-		if not MainFrame.Visible then
-			return
-		end
-
-		Elapsed = Elapsed + dt
-
-		for _, f in ipairs(Snowflakes) do
-			f.Y = f.Y + (f.SpeedY * dt)
-			if f.Y > 1.04 then
-				f.Y = -0.04
-				f.X = math.random()
-			end
-			local xOffset = math.sin(Elapsed * f.DriftSpeed + f.Phase) * f.DriftAmp
-			f.Frame.Position = UDim2.fromScale(math.clamp(f.X + xOffset, 0.01, 0.99), f.Y)
-		end
-
-		for _, light in ipairs(GarlandLights) do
-			local wave = (math.sin(Elapsed * light.Speed + light.Phase) + 1) * 0.5
-			light.Frame.BackgroundTransparency = 0.55 - (wave * 0.48)
-			if light.Stroke then
-				light.Stroke.Transparency = 0.85 - (wave * 0.55)
-			end
-		end
-
-		for _, orb in ipairs(OrnamentItems) do
-			local pulse = (math.sin(Elapsed * orb.Speed + orb.Phase) + 1) * 0.5
-			orb.Frame.BackgroundTransparency = 0.45 - (pulse * 0.4)
-		end
-
-		local starPulse = (math.sin(Elapsed * 3.0) + 1) * 0.5
-		StarRay.Rotation = 45 + math.sin(Elapsed * 1.6) * 14
-		StarCore.BackgroundTransparency = 0.25 - (starPulse * 0.22)
-		TreeGlow.BackgroundTransparency = 0.92 - (starPulse * 0.08)
-
-		for _, g in ipairs(GiftItems) do
-			local bob = math.sin(Elapsed * 2.2 + g.Phase) * g.Amp
-			g.Frame.Position = UDim2.new(0, g.Frame.Position.X.Offset, 1, g.BaseY - bob)
-		end
-
-		for _, sp in ipairs(Sparkles) do
-			local sWave = (math.sin(Elapsed * 3.4 + sp.Phase) + 1) * 0.5
-			sp.Frame.BackgroundTransparency = 0.9 - (sWave * 0.78)
-		end
-	end)
-
-	ScreenGui.Destroying:Connect(function()
-		if HeartbeatConn then
-			HeartbeatConn:Disconnect()
-		end
-	end)
-end
-
 function MyLibrary:MakeWindow(Configs)
 	local WTitle = Configs[1] or Configs.Name or Configs.Title or "redz Library V5"
 	local WMiniText = Configs[2] or Configs.SubTitle or "by : redz9999"
@@ -1937,8 +1459,6 @@ function MyLibrary:MakeWindow(Configs)
 		BackgroundTransparency = 1,
 		Name = "Top Bar"
 	})
-
-	AttachChristmasDecor(MainFrame, TopBar)
 	
 	local Title = InsertTheme(Create("TextLabel", TopBar, {
 		Position = UDim2.new(0, 15, 0.5),
@@ -2030,6 +1550,7 @@ function MyLibrary:MakeWindow(Configs)
 	ControlSize1:GetPropertyChangedSignal("Position"):Connect(ControlSize)
 	ControlSize2:GetPropertyChangedSignal("Position"):Connect(ControlSize)
 	
+	local Minimized, SaveSize, WaitClick
 	ConnectSave(ControlSize1, function()
 		if not Minimized then
 			MyLibrary.Save.UISize = {MainFrame.Size.X.Offset, MainFrame.Size.Y.Offset}
@@ -2067,7 +1588,6 @@ function MyLibrary:MakeWindow(Configs)
 		MinimizeButton
 	})
 	
-	local Minimized, SaveSize, WaitClick
 	local Window, FirstTab = {}, false
 	function Window:CloseBtn()
 		local Dialog = Window:Dialog({
@@ -2105,36 +1625,36 @@ function MyLibrary:MakeWindow(Configs)
 	function Window:Minimize()
 		MainFrame.Visible = not MainFrame.Visible
 	end
-	function Window:AddMinimizeButton(Configs)
-		local Button = MakeDrag(Create("ImageButton", ScreenGui, {
-			Size = UDim2.fromOffset(35, 35),
-			Position = UDim2.fromScale(0.15, 0.15),
-			BackgroundTransparency = 1,
-			AutoButtonColor = false
-		}))
+function Window:AddMinimizeButton(Configs)
+	local Button = MakeDrag(Create("ImageButton", ScreenGui, {
+		Size = UDim2.fromOffset(35, 35),
+		Position = UDim2.fromScale(0.15, 0.15),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false
+	}))
 
-		local Stroke, Corner
+	local Stroke, Corner
 
-		if Configs.Corner then
-			Corner = Make("Corner", Button)
-			SetProps(Corner, Configs.Corner)
-		end
-
-		if Configs.Stroke then
-			Stroke = Make("Stroke", Button)
-			SetProps(Stroke, Configs.Stroke)
-		end
-
-		SetProps(Button, Configs.Button)
-
-		Button.Activated:Connect(Window.Minimize)
-
-		return {
-			Stroke = Stroke,
-			Corner = Corner,
-			Button = Button
-		}
+	if Configs.Corner then
+		Corner = Make("Corner", Button)
+		SetProps(Corner, Configs.Corner)
 	end
+
+	if Configs.Stroke then
+		Stroke = Make("Stroke", Button)
+		SetProps(Stroke, Configs.Stroke)
+	end
+
+	SetProps(Button, Configs.Button)
+
+	Button.Activated:Connect(Window.Minimize)
+
+	return {
+		Stroke = Stroke,
+		Corner = Corner,
+		Button = Button
+	}
+end
 	function Window:Set(Val1, Val2)
 		if type(Val1) == "string" and type(Val2) == "string" then
 			Title.Text = Val1
@@ -2201,8 +1721,8 @@ function MyLibrary:MakeWindow(Configs)
 		local Screen = InsertTheme(Create("Frame", MainFrame, {
 			BackgroundTransparency = 0.6,
 			Active = true,
-			BackgroundColor3 = Theme["Color Stroke"],
 			Size = UDim2.new(1, 0, 1, 0),
+			BackgroundColor3 = Theme["Color Stroke"],
 			Name = "Dialog"
 		}), "Stroke")
 		
@@ -2370,7 +1890,7 @@ function MyLibrary:MakeWindow(Configs)
 		end
 		function Tab:Visible(Bool)
 			Funcs:ToggleVisible(TabSelect, Bool)
-			Funcs:ToggleParent(Container, Bool, Containers)
+			Funcs:ToggleParent(Container, Containers, Bool)
 		end
 		function Tab:Destroy() TabSelect:Destroy() Container:Destroy() end
 		
@@ -2502,11 +2022,11 @@ function MyLibrary:MakeWindow(Configs)
 				BackgroundColor3 = Theme["Color Theme"]
 			}), "Theme")Make("Corner", Toggle, UDim.new(0.5, 0))
 			
-			local WaitClick
+			local WaitClickToggle
 			local function SetToggle(Val)
-				if WaitClick then return end
+				if WaitClickToggle then return end
 				
-				WaitClick, Default = true, Val
+				WaitClickToggle, Default = true, Val
 				SetFlag(Flag, Default)
 				Funcs:FireCallback(Callback, Default)
 				if Default then
@@ -2518,33 +2038,33 @@ function MyLibrary:MakeWindow(Configs)
 					CreateTween({Toggle, "BackgroundTransparency", 0.8, 0.25})
 					CreateTween({Toggle, "AnchorPoint", Vector2.new(0, 0.5), 0.25, Wait or false})
 				end
-				WaitClick = false
+				WaitClickToggle = false
 			end;task.spawn(SetToggle, Default)
 			
 			Button.Activated:Connect(function()
 				SetToggle(not Default)
 			end)
 			
-			local Toggle = {}
-			function Toggle:Visible(...) Funcs:ToggleVisible(Button, ...) end
-			function Toggle:Destroy() Button:Destroy() end
-			function Toggle:Callback(...) Funcs:InsertCallback(Callback, ...)() end
-			function Toggle:Set(Val1, Val2)
+			local ToggleObj = {}
+			function ToggleObj:Visible(...) Funcs:ToggleVisible(Button, ...) end
+			function ToggleObj:Destroy() Button:Destroy() end
+			function ToggleObj:Callback(...) Funcs:InsertCallback(Callback, ...)() end
+			function ToggleObj:Set(Val1, Val2)
 				if type(Val1) == "string" and type(Val2) == "string" then
 					LabelFunc:SetTitle(Val1)
 					LabelFunc:SetDesc(Val2)
 				elseif type(Val1) == "string" then
 					LabelFunc:SetTitle(Val1, false, true)
 				elseif type(Val1) == "boolean" then
-					if WaitClick and Val2 then
-						repeat task.wait() until not WaitClick
+					if WaitClickToggle and Val2 then
+						repeat task.wait() until not WaitClickToggle
 					end
 					task.spawn(SetToggle, Val1)
 				elseif type(Val1) == "function" then
 					Callback = Val1
 				end
 			end
-			return Toggle
+			return ToggleObj
 		end
 		function Tab:AddDropdown(Configs)
 			local DName = Configs[1] or Configs.Name or Configs.Title or "Dropdown"
@@ -2622,15 +2142,15 @@ function MyLibrary:MakeWindow(Configs)
 				})
 			}), "ScrollBar")
 			
-			local ScrollSize, WaitClick = 5
+			local ScrollSize, WaitClickDrop = 5
 			local function Disable()
-				WaitClick = true
+				WaitClickDrop = true
 				CreateTween({Arrow, "Rotation", 0, 0.2})
 				CreateTween({DropFrame, "Size", UDim2.new(0, 152, 0, 0), 0.2, true})
 				CreateTween({Arrow, "ImageColor3", Color3.fromRGB(255, 255, 255), 0.2})
 				Arrow.Image = "rbxassetid://10709791523"
 				NoClickFrame.Visible = false
-				WaitClick = false
+				WaitClickDrop = false
 			end
 			
 			local function GetFrameSize()
@@ -2652,8 +2172,8 @@ function MyLibrary:MakeWindow(Configs)
 			end
 			
 			local function Minimize()
-				if WaitClick then return end
-				WaitClick = true
+				if WaitClickDrop then return end
+				WaitClickDrop = true
 				if NoClickFrame.Visible then
 					Arrow.Image = "rbxassetid://10709791523"
 					CreateTween({Arrow, "ImageColor3", Color3.fromRGB(255, 255, 255), 0.2})
@@ -2665,7 +2185,7 @@ function MyLibrary:MakeWindow(Configs)
 					CreateTween({Arrow, "ImageColor3", Theme["Color Theme"], 0.2})
 					CreateTween({DropFrame, "Size", GetFrameSize(), 0.2, true})
 				end
-				WaitClick = false
+				WaitClickDrop = false
 			end
 			
 			local function CalculatePos()
@@ -2680,7 +2200,7 @@ function MyLibrary:MakeWindow(Configs)
 				CreateTween({DropFrame, "Position", NewPos, 0.1})
 			end
 			
-			local AddNewOptions, GetOptions, AddOption, RemoveOption, Selected do
+			local AddNewOptions, GetOptions, AddOption, RemoveOption, Selected, Select do
 				local Default = type(OpDefault) ~= "table" and {OpDefault} or OpDefault
 				local MultiSelect = DMultiSelect
 				local Options = {}
@@ -2735,7 +2255,7 @@ function MyLibrary:MakeWindow(Configs)
 					UpdateLabel()
 				end
 				
-				local function Select(Option)
+				Select = function(Option)
 					if MultiSelect then
 						Option.Stats = not Option.Stats
 						Option.LastCB = tick()
@@ -2769,14 +2289,14 @@ function MyLibrary:MakeWindow(Configs)
 						Options[Name].Stats = Stats
 					end
 					
-					local Button = Make("Button", ScrollFrame, {
+					local OptButton = Make("Button", ScrollFrame, {
 						Name = "Option",
 						Size = UDim2.new(1, 0, 0, 21),
 						Position = UDim2.new(0, 0, 0.5),
 						AnchorPoint = Vector2.new(0, 0.5)
-					})Make("Corner", Button, UDim.new(0, 4))
+					})Make("Corner", OptButton, UDim.new(0, 4))
 					
-					local IsSelected = InsertTheme(Create("Frame", Button, {
+					local IsSelected = InsertTheme(Create("Frame", OptButton, {
 						Position = UDim2.new(0, 1, 0.5),
 						Size = UDim2.new(0, 4, 0, 4),
 						BackgroundColor3 = Theme["Color Theme"],
@@ -2784,7 +2304,7 @@ function MyLibrary:MakeWindow(Configs)
 						AnchorPoint = Vector2.new(0, 0.5)
 					}), "Theme")Make("Corner", IsSelected, UDim.new(0.5, 0))
 					
-					local OptioneName = InsertTheme(Create("TextLabel", Button, {
+					local OptioneName = InsertTheme(Create("TextLabel", OptButton, {
 						Size = UDim2.new(1, 0, 1),
 						Position = UDim2.new(0, 10),
 						Text = Name,
@@ -2795,11 +2315,11 @@ function MyLibrary:MakeWindow(Configs)
 						TextTransparency = 0.4
 					}), "Text")
 					
-					Button.Activated:Connect(function()
+					OptButton.Activated:Connect(function()
 						Select(Options[Name])
 					end)
 					
-					Options[Name].nodes = {Button, IsSelected, OptioneName}
+					Options[Name].nodes = {OptButton, IsSelected, OptioneName}
 				end
 				
 				RemoveOption = function(index, Value)
@@ -2861,21 +2381,23 @@ function MyLibrary:MakeWindow(Configs)
 			end
 			function Dropdown:Remove(Option)
 				for index, Value in pairs(GetOptions()) do
-					if type(Option) == "number" and index == Option or Value.Name == Option then
+					if (type(Option) == "number" and index == Option) or Value.Name == Option then
 						RemoveOption(index, Value.Value)
 					end
 				end
 			end
 			function Dropdown:Select(Option)
 				if type(Option) == "string" then
-					for _,Val in pairs(Options) do
+					for _,Val in pairs(GetOptions()) do
 						if Val.Name == Option then
 							Select(Val)
 						end
 					end
 				elseif type(Option) == "number" then
-					for ind,Val in pairs(Options) do
-						if ind == Option then
+					local i = 0
+					for _,Val in pairs(GetOptions()) do
+						i = i + 1
+						if i == Option then
 							Select(Val)
 						end
 					end
@@ -2944,7 +2466,7 @@ function MyLibrary:MakeWindow(Configs)
 				TextSize = 12
 			}), "Text")
 			
-			local LabelScale = Create("UIScale", LabelVal)
+			local LabelUIScale = Create("UIScale", LabelVal)
 			
 			local BaseMousePos = Create("Frame", SliderBar, {
 				Position = UDim2.new(0, 0, 0.5, 0),
@@ -2986,19 +2508,19 @@ function MyLibrary:MakeWindow(Configs)
 			end)
 			
 			LabelVal:GetPropertyChangedSignal("Text"):Connect(function()
-				LabelScale.Scale = 0.3
-				CreateTween({LabelScale, "Scale", 1.2, 0.1})
+				LabelUIScale.Scale = 0.3
+				CreateTween({LabelUIScale, "Scale", 1.2, 0.1})
 				CreateTween({LabelVal, "Rotation", math.random(-1, 1) * 5, 0.15, true})
-				CreateTween({LabelScale, "Scale", 1, 0.2})
+				CreateTween({LabelUIScale, "Scale", 1, 0.2})
 				CreateTween({LabelVal, "Rotation", 0, 0.1})
 			end)
 			
-			function SetSlider(NewValue)
+			local function SetSlider(NewValue)
 				if type(NewValue) ~= "number" then return end
 				
-				local Min, Max = Min * Increase, Max * Increase
+				local sMin, sMax = Min * Increase, Max * Increase
 				
-				local SliderPos = (NewValue - Min) / (Max - Min)
+				local SliderPos = (NewValue - sMin) / (sMax - sMin)
 				
 				SetFlag(Flag, NewValue)
 				CreateTween({ SliderIcon, "Position", UDim2.fromScale(math.clamp(SliderPos, 0, 1), 0.5), 0.3, true })
@@ -3055,7 +2577,7 @@ function MyLibrary:MakeWindow(Configs)
 				TextColor3 = Theme["Color Text"],
 				ClearTextOnFocus = TClearText,
 				PlaceholderText = TPlaceholderText,
-				Text = ""
+				Text = TDefault or ""
 			}), "Text")
 			
 			local Pencil = Create("ImageLabel", SelectedFrame, {
@@ -3076,7 +2598,7 @@ function MyLibrary:MakeWindow(Configs)
 				end
 			end
 			
-			TextBoxInput.FocusLost:Connect(Input)Input()
+			TextBoxInput.FocusLost:Connect(Input);Input()
 			
 			TextBoxInput.FocusLost:Connect(function()
 				CreateTween({Pencil, "ImageColor3", Color3.fromRGB(255, 255, 255), 0.2})
@@ -3196,9 +2718,6 @@ function MyLibrary:MakeWindow(Configs)
 end
 
 return MyLibrary
-```[cite: 1]
+```[cite: 2]
 
-<ElicitationsGroup message="Se ainda houver algum erro ao injetar ou abrir no Solara:">
-  <Elicitation label="Erro no console" query="Apareceu um erro no console ou no output do Solara ao executar o script. Como posso identificar a linha exata?"/>
-  <Elicitation label="Painel não aparece" query="O script executou sem erro mas o painel não apareceu na tela no Solara. O que verificar?"/>
-</ElicitationsGroup>
+Se ainda não abrir, me diga se aparece alguma mensagem no console/output do Roblox ao injetar esse arquivo.
