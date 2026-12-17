@@ -1426,19 +1426,21 @@ function MyLibrary:MakeWindow(Configs)
 	})
 	local ChristmasDecorations = Create("Frame", MainFrame, {
 		Name = "ChristmasTreeAndPresents",
-		Size = UDim2.new(1, 0, 0, 58),
+		Size = UDim2.fromOffset(112, 50),
+		Position = UDim2.new(0, 4, 1, -8),
+		AnchorPoint = Vector2.new(0, 1),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ClipsDescendants = false,
-		LayoutOrder = 9999
+		ZIndex = 20
 	})
 
 	local TreeHolder = Create("Frame", ChristmasDecorations, {
-		Size = UDim2.fromOffset(38, 54),
-		Position = UDim2.new(0.5, -19, 1, -2),
+		Size = UDim2.fromOffset(34, 46),
+		Position = UDim2.new(0.5, -17, 1, -2),
 		AnchorPoint = Vector2.new(0, 1),
 		BackgroundTransparency = 1,
-		ZIndex = 20
+		ZIndex = 21
 	})
 
 	local TreeStar = Create("Frame", TreeHolder, {
@@ -1452,9 +1454,9 @@ function MyLibrary:MakeWindow(Configs)
 	})
 
 	local TreeParts = {
-		{14, 12, 8},
-		{23, 14, 18},
-		{32, 15, 30}
+		{13, 11, 7},
+		{21, 12, 16},
+		{29, 13, 26}
 	}
 	for i, Data in ipairs(TreeParts) do
 		local Width, Height, Y = unpack(Data)
@@ -1464,16 +1466,16 @@ function MyLibrary:MakeWindow(Configs)
 			AnchorPoint = Vector2.new(0.5, 0),
 			BackgroundColor3 = i % 2 == 0 and Color3.fromRGB(20, 112, 72) or Color3.fromRGB(26, 132, 86),
 			BackgroundTransparency = 0.08,
-			ZIndex = 20
+			ZIndex = 22
 		})Make("Corner", Branch, UDim.new(0.35, 0))
 	end
 
 	local TreeTrunk = Create("Frame", TreeHolder, {
-		Size = UDim2.fromOffset(7, 7),
+		Size = UDim2.fromOffset(6, 6),
 		Position = UDim2.new(0.5, 0, 1, -2),
 		AnchorPoint = Vector2.new(0.5, 1),
 		BackgroundColor3 = Color3.fromRGB(118, 79, 48),
-		ZIndex = 20
+		ZIndex = 22
 	})Make("Corner", TreeTrunk, UDim.new(0.2, 0))
 
 	local OrnamentColors = {
@@ -1484,17 +1486,17 @@ function MyLibrary:MakeWindow(Configs)
 	for i = 1, 7 do
 		local Ornament = Create("Frame", TreeHolder, {
 			Size = UDim2.fromOffset(3, 3),
-			Position = UDim2.new(0.5 + math.sin(i * 1.9) * (0.18 + (i % 3) * 0.05), 0, 0, 15 + i * 4),
+			Position = UDim2.new(0.5 + math.sin(i * 1.9) * (0.18 + (i % 3) * 0.05), 0, 0, 13 + i * 3),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundColor3 = OrnamentColors[((i - 1) % #OrnamentColors) + 1],
-			ZIndex = 22
+			ZIndex = 24
 		})Make("Corner", Ornament, UDim.new(1, 0))
 	end
 
 	local Gifts = {
-		{X = 27, Y = -3, Width = 13, Height = 10, Color = Color3.fromRGB(188, 35, 48), Ribbon = Color3.fromRGB(255, 215, 120)},
-		{X = 40, Y = -13, Width = 11, Height = 12, Color = Color3.fromRGB(28, 125, 78), Ribbon = Color3.fromRGB(245, 245, 235)},
-		{X = 89, Y = -3, Width = 14, Height = 11, Color = Color3.fromRGB(155, 40, 55), Ribbon = Color3.fromRGB(255, 215, 120)}
+		{X = 17, Y = -3, Width = 12, Height = 9, Color = Color3.fromRGB(188, 35, 48), Ribbon = Color3.fromRGB(255, 215, 120)},
+		{X = 30, Y = -12, Width = 10, Height = 11, Color = Color3.fromRGB(28, 125, 78), Ribbon = Color3.fromRGB(245, 245, 235)},
+		{X = 79, Y = -3, Width = 13, Height = 10, Color = Color3.fromRGB(155, 40, 55), Ribbon = Color3.fromRGB(255, 215, 120)}
 	}
 	for _, GiftData in ipairs(Gifts) do
 		local Gift = Create("Frame", ChristmasDecorations, {
@@ -1502,7 +1504,7 @@ function MyLibrary:MakeWindow(Configs)
 			Position = UDim2.new(0, GiftData.X, 1, GiftData.Y),
 			AnchorPoint = Vector2.new(0, 1),
 			BackgroundColor3 = GiftData.Color,
-			ZIndex = 20
+			ZIndex = 22
 		})Make("Corner", Gift, UDim.new(0.15, 0))
 
 		Create("Frame", Gift, {
@@ -1511,7 +1513,7 @@ function MyLibrary:MakeWindow(Configs)
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundColor3 = GiftData.Ribbon,
 			BorderSizePixel = 0,
-			ZIndex = 21
+			ZIndex = 23
 		})
 		Create("Frame", Gift, {
 			Size = UDim2.new(1, 0, 0, 2),
@@ -1519,7 +1521,7 @@ function MyLibrary:MakeWindow(Configs)
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BackgroundColor3 = GiftData.Ribbon,
 			BorderSizePixel = 0,
-			ZIndex = 21
+			ZIndex = 23
 		})
 		for BowSide = -1, 1, 2 do
 			local Bow = Create("Frame", Gift, {
@@ -1529,7 +1531,7 @@ function MyLibrary:MakeWindow(Configs)
 				BackgroundColor3 = GiftData.Ribbon,
 				BorderSizePixel = 0,
 				Rotation = BowSide * -30,
-				ZIndex = 22
+				ZIndex = 24
 			})
 			Make("Corner", Bow, UDim.new(1, 0))
 		end
@@ -1712,8 +1714,6 @@ function MyLibrary:MakeWindow(Configs)
 		})
 	}), "ScrollBar")
 
-	ChristmasDecorations.Parent = MainScroll
-	
 	local Containers = Create("Frame", Components, {
 		Size = UDim2.new(1, -MainScroll.Size.X.Offset, 1, -TopBar.Size.Y.Offset),
 		AnchorPoint = Vector2.new(1, 1),
