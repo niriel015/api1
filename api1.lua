@@ -6,32 +6,7 @@ local RunService = game:GetService("RunService")
 local CoreGui = game:GetService("CoreGui")
 local Players = game:GetService("Players")
 local Player = Players.LocalPlayer
-if not Player then
-	Players:GetPropertyChangedSignal("LocalPlayer"):Wait()
-	Player = Players.LocalPlayer
-end
 local PlayerMouse = Player:GetMouse()
-
-local function GetSafeGuiParent()
-	if type(gethui) == "function" then
-		local ok, hui = pcall(gethui)
-		if ok and typeof(hui) == "Instance" then
-			return hui
-		end
-	end
-
-	local okCore = pcall(function()
-		return CoreGui:GetChildren()
-	end)
-	if okCore then
-		return CoreGui
-	end
-
-	local playerGui = Player:FindFirstChildOfClass("PlayerGui") or Player:WaitForChild("PlayerGui", 5)
-	return playerGui or CoreGui
-end
-
-local GuiParent = GetSafeGuiParent()
 
 local MyLibrary = {
     Themes = {
@@ -888,20 +863,11 @@ local MyLibrary = {
 	end)()
 }
 
-local Camera = workspace.CurrentCamera
-local ViewportSize = Camera and Camera.ViewportSize or Vector2.new(1280, 720)
+local ViewportSize = workspace.CurrentCamera.ViewportSize
 local UIScale = ViewportSize.Y / 450
 
 local Settings = MyLibrary.Settings
 local Flags = MyLibrary.Flags
-
-local function VerifyTheme(ThemeName)
-	for name,_ in pairs(MyLibrary.Themes) do
-		if name == ThemeName then
-			return true
-		end
-	end
-end
 
 local SetProps, SetChildren, InsertTheme, Create do
 	InsertTheme = function(Instance, Type)
@@ -924,9 +890,7 @@ local SetProps, SetChildren, InsertTheme, Create do
 	SetProps = function(Instance, Props)
 		if Props then
 			table.foreach(Props, function(prop, value)
-				pcall(function()
-					Instance[prop] = value
-				end)
+				Instance[prop] = value
 			end)
 		end
 		return Instance
@@ -935,8 +899,7 @@ local SetProps, SetChildren, InsertTheme, Create do
 	Create = function(...)
 		local args = {...}
 		if type(args) ~= "table" then return end
-		local ok, new = pcall(Instance.new, args[1])
-		if not ok or not new then return end
+		local new = Instance.new(args[1])
 		local Children = {}
 		
 		if type(args[2]) == "table" then
@@ -953,18 +916,13 @@ local SetProps, SetChildren, InsertTheme, Create do
 	end
 	
 	local function Save(file)
-		if readfile and isfile then
-			local okIs, exists = pcall(isfile, file)
-			if okIs and exists then
-				local okRead, raw = pcall(readfile, file)
-				if okRead and type(raw) == "string" then
-					local okDec, decode = pcall(HttpService.JSONDecode, HttpService, raw)
-					if okDec and type(decode) == "table" then
-						if rawget(decode, "UISize") then MyLibrary.Save["UISize"] = decode["UISize"] end
-						if rawget(decode, "TabSize") then MyLibrary.Save["TabSize"] = decode["TabSize"] end
-						if rawget(decode, "Theme") and VerifyTheme(decode["Theme"]) then MyLibrary.Save["Theme"] = decode["Theme"] end
-					end
-				end
+		if readfile and isfile and isfile(file) then
+			local decode = HttpService:JSONDecode(readfile(file))
+			
+			if type(decode) == "table" then
+				if rawget(decode, "UISize") then MyLibrary.Save["UISize"] = decode["UISize"] end
+				if rawget(decode, "TabSize") then MyLibrary.Save["TabSize"] = decode["TabSize"] end
+				if rawget(decode, "Theme") and VerifyTheme(decode["Theme"]) then MyLibrary.Save["Theme"] = decode["Theme"] end
 			end
 		end
 	end
@@ -992,9 +950,9 @@ local Funcs = {} do
 		Obj.Visible = Bool ~= nil and Bool or Obj.Visible
 	end
 	
-	function Funcs:ToggleParent(Obj, Parent, Bool)
+	function Funcs:ToggleParent(Obj, Parent)
 		if Bool ~= nil then
-			Obj.Parent = Bool and Parent or nil
+			Obj.Parent = Bool
 		else
 			Obj.Parent = not Obj.Parent and Parent
 		end
@@ -1005,10 +963,7 @@ local Funcs = {} do
 		
 		function Connected:Disconnect()
 			if self.Connected then
-				local idx = table.find(ConnectedFuncs, self.Function)
-				if idx then
-					table.remove(ConnectedFuncs, idx)
-				end
+				table.remove(ConnectedFuncs, table.find(ConnectedFuncs, self.Function))
 				self.Connected = false
 			end
 		end
@@ -1066,9 +1021,8 @@ local Connections, Connection = {}, MyLibrary.Connection do
 	end
 	
 	function Connection:FireConnection(CoName, ...)
-		local ConnList = type(CoName) == "string" and Connections[CoName] or Connections[CoName.Name]
-		if not ConnList then return end
-		for _,Func in pairs(ConnList) do
+		local Connection = type(CoName) == "string" and Connections[CoName] or Connections[CoName.Name]
+		for _,Func in pairs(Connection) do
 			task.spawn(Func, ...)
 		end
 	end
@@ -1103,8 +1057,8 @@ local GetFlag, SetFlag, CheckFlag do
 			end)
 			
 			if Success then
-				local okWrite = pcall(writefile, ScriptFile, Encoded)
-				if okWrite then
+				local Success = pcall(writefile, ScriptFile, Encoded)
+				if Success then
 					Connection:FireConnection("FileSaved", "Script-Flags", ScriptFile, Encoded)
 				end
 			end
@@ -1112,21 +1066,19 @@ local GetFlag, SetFlag, CheckFlag do
 	end)
 end
 
-for _, existing in ipairs(GuiParent:GetChildren()) do
-	if existing.Name == "redz Library V5" then
-		pcall(function() existing:Destroy() end)
-	end
-end
-
-local ScreenGui = Create("ScreenGui", GuiParent, {
+local ScreenGui = Create("ScreenGui", CoreGui, {
 	Name = "redz Library V5",
-	ResetOnSpawn = false
 }, {
 	Create("UIScale", {
 		Scale = UIScale,
 		Name = "Scale"
 	})
 })
+
+local ScreenFind = CoreGui:FindFirstChild(ScreenGui.Name)
+if ScreenFind and ScreenFind ~= ScreenGui then
+	ScreenFind:Destroy()
+end
 
 local function GetStr(val)
 	if type(val) == "function" then
@@ -1197,12 +1149,18 @@ local function MakeDrag(Instance)
 	return Instance
 end
 
+local function VerifyTheme(Theme)
+	for name,_ in pairs(MyLibrary.Themes) do
+		if name == Theme then
+			return true
+		end
+	end
+end
+
 local function SaveJson(FileName, save)
 	if writefile then
-		pcall(function()
-			local json = HttpService:JSONEncode(save)
-			writefile(FileName, json)
-		end)
+		local json = HttpService:JSONEncode(save)
+		writefile(FileName, json)
 	end
 end
 
@@ -1299,7 +1257,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
 		Name = "Option"
 	})Make("Corner", Frame, UDim.new(0, 6))
 	
-	local LabelHolder = Create("Frame", Frame, {
+	LabelHolder = Create("Frame", Frame, {
 		AutomaticSize = "Y",
 		BackgroundTransparency = 1,
 		Size = HolderSize,
@@ -1386,7 +1344,7 @@ function MyLibrary:SetTheme(NewTheme)
 	SaveJson("redz library V5.json", MyLibrary.Save)
 	Theme = MyLibrary.Themes[NewTheme]
 	
-	Connection:FireConnection("ThemeChanged", NewTheme)
+	Comnection:FireConnection("ThemeChanged", NewTheme)
 	table.foreach(MyLibrary.Instances, function(_,Val)
 		if Val.Type == "Gradient" then
 			Val.Instance.Color = Theme["Color Hub 1"]
@@ -1550,7 +1508,6 @@ function MyLibrary:MakeWindow(Configs)
 	ControlSize1:GetPropertyChangedSignal("Position"):Connect(ControlSize)
 	ControlSize2:GetPropertyChangedSignal("Position"):Connect(ControlSize)
 	
-	local Minimized, SaveSize, WaitClick
 	ConnectSave(ControlSize1, function()
 		if not Minimized then
 			MyLibrary.Save.UISize = {MainFrame.Size.X.Offset, MainFrame.Size.Y.Offset}
@@ -1588,6 +1545,7 @@ function MyLibrary:MakeWindow(Configs)
 		MinimizeButton
 	})
 	
+	local Minimized, SaveSize, WaitClick
 	local Window, FirstTab = {}, false
 	function Window:CloseBtn()
 		local Dialog = Window:Dialog({
@@ -1721,6 +1679,7 @@ end
 		local Screen = InsertTheme(Create("Frame", MainFrame, {
 			BackgroundTransparency = 0.6,
 			Active = true,
+			BackgroundColor3 = Theme["Color Hub 2"],
 			Size = UDim2.new(1, 0, 1, 0),
 			BackgroundColor3 = Theme["Color Stroke"],
 			Name = "Dialog"
@@ -1890,7 +1849,7 @@ end
 		end
 		function Tab:Visible(Bool)
 			Funcs:ToggleVisible(TabSelect, Bool)
-			Funcs:ToggleParent(Container, Containers, Bool)
+			Funcs:ToggleParent(Container, Bool, Containers)
 		end
 		function Tab:Destroy() TabSelect:Destroy() Container:Destroy() end
 		
@@ -2022,11 +1981,11 @@ end
 				BackgroundColor3 = Theme["Color Theme"]
 			}), "Theme")Make("Corner", Toggle, UDim.new(0.5, 0))
 			
-			local WaitClickToggle
+			local WaitClick
 			local function SetToggle(Val)
-				if WaitClickToggle then return end
+				if WaitClick then return end
 				
-				WaitClickToggle, Default = true, Val
+				WaitClick, Default = true, Val
 				SetFlag(Flag, Default)
 				Funcs:FireCallback(Callback, Default)
 				if Default then
@@ -2038,33 +1997,33 @@ end
 					CreateTween({Toggle, "BackgroundTransparency", 0.8, 0.25})
 					CreateTween({Toggle, "AnchorPoint", Vector2.new(0, 0.5), 0.25, Wait or false})
 				end
-				WaitClickToggle = false
+				WaitClick = false
 			end;task.spawn(SetToggle, Default)
 			
 			Button.Activated:Connect(function()
 				SetToggle(not Default)
 			end)
 			
-			local ToggleObj = {}
-			function ToggleObj:Visible(...) Funcs:ToggleVisible(Button, ...) end
-			function ToggleObj:Destroy() Button:Destroy() end
-			function ToggleObj:Callback(...) Funcs:InsertCallback(Callback, ...)() end
-			function ToggleObj:Set(Val1, Val2)
+			local Toggle = {}
+			function Toggle:Visible(...) Funcs:ToggleVisible(Button, ...) end
+			function Toggle:Destroy() Button:Destroy() end
+			function Toggle:Callback(...) Funcs:InsertCallback(Callback, ...)() end
+			function Toggle:Set(Val1, Val2)
 				if type(Val1) == "string" and type(Val2) == "string" then
 					LabelFunc:SetTitle(Val1)
 					LabelFunc:SetDesc(Val2)
 				elseif type(Val1) == "string" then
 					LabelFunc:SetTitle(Val1, false, true)
 				elseif type(Val1) == "boolean" then
-					if WaitClickToggle and Val2 then
-						repeat task.wait() until not WaitClickToggle
+					if WaitClick and Val2 then
+						repeat task.wait() until not WaitClick
 					end
 					task.spawn(SetToggle, Val1)
 				elseif type(Val1) == "function" then
 					Callback = Val1
 				end
 			end
-			return ToggleObj
+			return Toggle
 		end
 		function Tab:AddDropdown(Configs)
 			local DName = Configs[1] or Configs.Name or Configs.Title or "Dropdown"
@@ -2142,15 +2101,15 @@ end
 				})
 			}), "ScrollBar")
 			
-			local ScrollSize, WaitClickDrop = 5
+			local ScrollSize, WaitClick = 5
 			local function Disable()
-				WaitClickDrop = true
+				WaitClick = true
 				CreateTween({Arrow, "Rotation", 0, 0.2})
 				CreateTween({DropFrame, "Size", UDim2.new(0, 152, 0, 0), 0.2, true})
 				CreateTween({Arrow, "ImageColor3", Color3.fromRGB(255, 255, 255), 0.2})
 				Arrow.Image = "rbxassetid://10709791523"
 				NoClickFrame.Visible = false
-				WaitClickDrop = false
+				WaitClick = false
 			end
 			
 			local function GetFrameSize()
@@ -2172,8 +2131,8 @@ end
 			end
 			
 			local function Minimize()
-				if WaitClickDrop then return end
-				WaitClickDrop = true
+				if WaitClick then return end
+				WaitClick = true
 				if NoClickFrame.Visible then
 					Arrow.Image = "rbxassetid://10709791523"
 					CreateTween({Arrow, "ImageColor3", Color3.fromRGB(255, 255, 255), 0.2})
@@ -2185,7 +2144,7 @@ end
 					CreateTween({Arrow, "ImageColor3", Theme["Color Theme"], 0.2})
 					CreateTween({DropFrame, "Size", GetFrameSize(), 0.2, true})
 				end
-				WaitClickDrop = false
+				WaitClick = false
 			end
 			
 			local function CalculatePos()
@@ -2200,7 +2159,7 @@ end
 				CreateTween({DropFrame, "Position", NewPos, 0.1})
 			end
 			
-			local AddNewOptions, GetOptions, AddOption, RemoveOption, Selected, Select do
+			local AddNewOptions, GetOptions, AddOption, RemoveOption, Selected do
 				local Default = type(OpDefault) ~= "table" and {OpDefault} or OpDefault
 				local MultiSelect = DMultiSelect
 				local Options = {}
@@ -2255,7 +2214,7 @@ end
 					UpdateLabel()
 				end
 				
-				Select = function(Option)
+				local function Select(Option)
 					if MultiSelect then
 						Option.Stats = not Option.Stats
 						Option.LastCB = tick()
@@ -2289,14 +2248,14 @@ end
 						Options[Name].Stats = Stats
 					end
 					
-					local OptButton = Make("Button", ScrollFrame, {
+					local Button = Make("Button", ScrollFrame, {
 						Name = "Option",
 						Size = UDim2.new(1, 0, 0, 21),
 						Position = UDim2.new(0, 0, 0.5),
 						AnchorPoint = Vector2.new(0, 0.5)
-					})Make("Corner", OptButton, UDim.new(0, 4))
+					})Make("Corner", Button, UDim.new(0, 4))
 					
-					local IsSelected = InsertTheme(Create("Frame", OptButton, {
+					local IsSelected = InsertTheme(Create("Frame", Button, {
 						Position = UDim2.new(0, 1, 0.5),
 						Size = UDim2.new(0, 4, 0, 4),
 						BackgroundColor3 = Theme["Color Theme"],
@@ -2304,7 +2263,7 @@ end
 						AnchorPoint = Vector2.new(0, 0.5)
 					}), "Theme")Make("Corner", IsSelected, UDim.new(0.5, 0))
 					
-					local OptioneName = InsertTheme(Create("TextLabel", OptButton, {
+					local OptioneName = InsertTheme(Create("TextLabel", Button, {
 						Size = UDim2.new(1, 0, 1),
 						Position = UDim2.new(0, 10),
 						Text = Name,
@@ -2315,11 +2274,11 @@ end
 						TextTransparency = 0.4
 					}), "Text")
 					
-					OptButton.Activated:Connect(function()
+					Button.Activated:Connect(function()
 						Select(Options[Name])
 					end)
 					
-					Options[Name].nodes = {OptButton, IsSelected, OptioneName}
+					Options[Name].nodes = {Button, IsSelected, OptioneName}
 				end
 				
 				RemoveOption = function(index, Value)
@@ -2370,7 +2329,7 @@ end
 			function Dropdown:Add(...)
 				local NewOptions = {...}
 				if type(NewOptions[1]) == "table" then
-					table.foreach(NewOptions[1], function(_,Name)
+					table.foreach(Option, function(_,Name)
 						AddOption(Name)
 					end)
 				else
@@ -2381,24 +2340,22 @@ end
 			end
 			function Dropdown:Remove(Option)
 				for index, Value in pairs(GetOptions()) do
-					if (type(Option) == "number" and index == Option) or Value.Name == Option then
+					if type(Option) == "number" and index == Option or Value.Name == "Option" then
 						RemoveOption(index, Value.Value)
 					end
 				end
 			end
 			function Dropdown:Select(Option)
 				if type(Option) == "string" then
-					for _,Val in pairs(GetOptions()) do
+					for _,Val in pairs(Options) do
 						if Val.Name == Option then
-							Select(Val)
+							Val.Active()
 						end
 					end
 				elseif type(Option) == "number" then
-					local i = 0
-					for _,Val in pairs(GetOptions()) do
-						i = i + 1
-						if i == Option then
-							Select(Val)
+					for ind,Val in pairs(Options) do
+						if ind == Option then
+							Val.Active()
 						end
 					end
 				end
@@ -2466,7 +2423,7 @@ end
 				TextSize = 12
 			}), "Text")
 			
-			local LabelUIScale = Create("UIScale", LabelVal)
+			local UIScale = Create("UIScale", LabelVal)
 			
 			local BaseMousePos = Create("Frame", SliderBar, {
 				Position = UDim2.new(0, 0, 0.5, 0),
@@ -2508,19 +2465,19 @@ end
 			end)
 			
 			LabelVal:GetPropertyChangedSignal("Text"):Connect(function()
-				LabelUIScale.Scale = 0.3
-				CreateTween({LabelUIScale, "Scale", 1.2, 0.1})
+				UIScale.Scale = 0.3
+				CreateTween({UIScale, "Scale", 1.2, 0.1})
 				CreateTween({LabelVal, "Rotation", math.random(-1, 1) * 5, 0.15, true})
-				CreateTween({LabelUIScale, "Scale", 1, 0.2})
+				CreateTween({UIScale, "Scale", 1, 0.2})
 				CreateTween({LabelVal, "Rotation", 0, 0.1})
 			end)
 			
-			local function SetSlider(NewValue)
+			function SetSlider(NewValue)
 				if type(NewValue) ~= "number" then return end
 				
-				local sMin, sMax = Min * Increase, Max * Increase
+				local Min, Max = Min * Increase, Max * Increase
 				
-				local SliderPos = (NewValue - sMin) / (sMax - sMin)
+				local SliderPos = (NewValue - Min) / (Max - Min)
 				
 				SetFlag(Flag, NewValue)
 				CreateTween({ SliderIcon, "Position", UDim2.fromScale(math.clamp(SliderPos, 0, 1), 0.5), 0.3, true })
@@ -2577,7 +2534,7 @@ end
 				TextColor3 = Theme["Color Text"],
 				ClearTextOnFocus = TClearText,
 				PlaceholderText = TPlaceholderText,
-				Text = TDefault or ""
+				Text = ""
 			}), "Text")
 			
 			local Pencil = Create("ImageLabel", SelectedFrame, {
@@ -2598,7 +2555,7 @@ end
 				end
 			end
 			
-			TextBoxInput.FocusLost:Connect(Input);Input()
+			TextBoxInput.FocusLost:Connect(Input)Input()
 			
 			TextBoxInput.FocusLost:Connect(function()
 				CreateTween({Pencil, "ImageColor3", Color3.fromRGB(255, 255, 255), 0.2})
@@ -2686,9 +2643,7 @@ end
 			
 			local ClickDelay
 			JoinButton.Activated:Connect(function()
-				if type(setclipboard) == "function" then
-					pcall(setclipboard, Invite)
-				end
+				setclipboard(Invite)
 				if ClickDelay then return end
 				
 				ClickDelay = true
@@ -2718,6 +2673,3 @@ end
 end
 
 return MyLibrary
-```[cite: 2]
-
-Se ainda não abrir, me diga se aparece alguma mensagem no console/output do Roblox ao injetar esse arquivo.
