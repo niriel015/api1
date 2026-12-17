@@ -12,18 +12,21 @@ local MyLibrary = {
     Themes = {
         Main = {
             ["Color Hub 1"] = ColorSequence.new({
-                ColorSequenceKeypoint.new(0.00, Color3.fromRGB(0, 210, 255)),   -- Ciano brilhante
-                ColorSequenceKeypoint.new(0.50, Color3.fromRGB(0, 160, 210)),   -- Ciano médio
-                ColorSequenceKeypoint.new(1.00, Color3.fromRGB(0, 120, 170))    -- Ciano profundo
+                ColorSequenceKeypoint.new(0.00, Color3.fromRGB(5, 15, 20)),        -- Ciano escuro profundo
+                ColorSequenceKeypoint.new(0.20, Color3.fromRGB(10, 30, 40)),       -- Sombra ciano
+                ColorSequenceKeypoint.new(0.45, Color3.fromRGB(20, 55, 70)),       -- Ciano elegante
+                ColorSequenceKeypoint.new(0.70, Color3.fromRGB(40, 100, 120)),     -- Destaque suave
+                ColorSequenceKeypoint.new(1.00, Color3.fromRGB(80, 160, 180))      -- Luz ciano
             }),
 
-            ["Color Hub 2"] = Color3.fromRGB(10, 18, 26),      -- Fundo principal (Azul-noite escuro)
-            ["Color Stroke"] = Color3.fromRGB(0, 150, 200),    -- Borda moderna em ciano
-            ["Color Theme"] = Color3.fromRGB(20, 38, 52),      -- Inputs / botões
-            ["Color Text"] = Color3.fromRGB(240, 250, 255),    -- Branco azulado suave
-            ["Color Dark Text"] = Color3.fromRGB(130, 170, 190) -- Texto secundário azulado
+            -- cores alteradas para azul ciano
+            ["Color Hub 2"] = Color3.fromRGB(6, 30, 45),       -- Fundo principal (tom escuro ciano)
+            ["Color Stroke"] = Color3.fromRGB(0, 170, 200),    -- Borda moderna (ciano vibrante)
+            ["Color Theme"] = Color3.fromRGB(0, 120, 160),     -- Inputs / botões (azul ciano)
+            ["Color Text"] = Color3.fromRGB(240, 250, 255),    -- Branco ciano suave (mantido)
+            ["Color Lola Text"] = Color3.fromRGB(150, 210, 220) -- Texto secundário (leve ciano)
         },
-},
+}
 	Info = {
 		Version = "1.1.0"
 	},
@@ -1239,7 +1242,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
 	
 	local DescL = InsertTheme(Create("TextLabel", {
 		Font = Enum.Font.Gotham,
-		TextColor3 = Theme["Color Dark Text"],
+		TextColor3 = Theme["Color Lola Text"],
 		Size = UDim2.new(1, -20),
 		AutomaticSize = "Y",
 		Position = UDim2.new(0, 12, 0, 15),
@@ -1249,7 +1252,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
 		TextXAlignment = "Left",
 		Text = "",
 		RichText = true
-	}), "DarkText")
+	}), "LolaText")
 
 	local Frame = Make("Button", Instance, {
 		Size = UDim2.new(1, 0, 0, 25),
@@ -1356,8 +1359,8 @@ function MyLibrary:SetTheme(NewTheme)
 			Val.Instance[GetColor(Val.Instance)] = Theme["Color Theme"]
 		elseif Val.Type == "Text" then
 			Val.Instance[GetColor(Val.Instance)] = Theme["Color Text"]
-		elseif Val.Type == "DarkText" then
-			Val.Instance[GetColor(Val.Instance)] = Theme["Color Dark Text"]
+		elseif Val.Type == "LolaText" then
+			Val.Instance[GetColor(Val.Instance)] = Theme["Color Lola Text"]
 		elseif Val.Type == "ScrollBar" then
 			Val.Instance[GetColor(Val.Instance)] = Theme["Color Theme"]
 		end
@@ -1436,14 +1439,14 @@ function MyLibrary:MakeWindow(Configs)
 			AnchorPoint = Vector2.new(0, 1),
 			Position = UDim2.new(1, 5, 0.9),
 			Text = WMiniText,
-			TextColor3 = Theme["Color Dark Text"],
+			TextColor3 = Theme["Color Lola Text"],
 			BackgroundTransparency = 1,
 			TextXAlignment = "Left",
 			TextYAlignment = "Bottom",
 			TextSize = 9,
 			Font = Enum.Font.Gotham,
 			Name = "SubTitle"
-		}), "DarkText")
+		}), "LolaText")
 	}), "Text")
 	
 	local MainScroll = InsertTheme(Create("ScrollingFrame", Components, {
@@ -1653,12 +1656,12 @@ end
 				AutomaticSize = "Y",
 				Text = DText,
 				TextXAlignment = "Left",
-				TextColor3 = Theme["Color Dark Text"],
+				TextColor3 = Theme["Color Lola Text"],
 				TextSize = 12,
 				Position = UDim2.fromOffset(15, 25),
 				BackgroundTransparency = 1,
 				TextWrapped = true
-			}), "DarkText")
+			}), "LolaText")
 		})Make("Gradient", Frame, {Rotation = 270})Make("Corner", Frame)
 		
 		local ButtonsHolder = Create("Frame", Frame, {
@@ -1740,8 +1743,7 @@ end
 	local ContainerList = {}
 	function Window:MakeTab(paste, Configs)
 		if type(paste) == "table" then Configs = paste end
-		local TName = Configs[1] or Configs.Title or "Tab!"
-		local TIcon = Configs[2] or Configs.Icon or ""
+		local TName = Configs[1] or Configs.Title or Configs.Icon or ""
 		
 		TIcon = MyLibrary:GetIcon(TIcon)
 		if not TIcon:find("rbxassetid://") or TIcon:gsub("rbxassetid://", ""):len() < 6 then
@@ -2561,115 +2563,4 @@ end
 				CreateTween({Pencil, "ImageColor3", Color3.fromRGB(255, 255, 255), 0.2})
 			end)
 			TextBoxInput.Focused:Connect(function()
-				CreateTween({Pencil, "ImageColor3", Theme["Color Theme"], 0.2})
-			end)
-			
-			TextBox.OnChanging = false
-			function TextBox:Visible(...) Funcs:ToggleVisible(Button, ...) end
-			function TextBox:Destroy() Button:Destroy() end
-			return TextBox
-		end
-		function Tab:AddDiscordInvite(Configs)
-			local Title = Configs[1] or Configs.Name or Configs.Title or "Discord"
-			local Desc = Configs.Desc or Configs.Description or ""
-			local Logo = Configs[2] or Configs.Logo or ""
-			local Invite = Configs[3] or Configs.Invite or ""
-			
-			local InviteHolder = Create("Frame", Container, {
-				Size = UDim2.new(1, 0, 0, 80),
-				Name = "Option",
-				BackgroundTransparency = 1
-			})
-			
-			local InviteLabel = Create("TextLabel", InviteHolder, {
-				Size = UDim2.new(1, 0, 0, 15),
-				Position = UDim2.new(0, 5),
-				TextColor3 = Color3.fromRGB(40, 150, 255),
-				Font = Enum.Font.GothamBold,
-				TextXAlignment = "Left",
-				BackgroundTransparency = 1,
-				TextSize = 10,
-				Text = Invite
-			})
-			
-			local FrameHolder = InsertTheme(Create("Frame", InviteHolder, {
-				Size = UDim2.new(1, 0, 0, 65),
-				AnchorPoint = Vector2.new(0, 1),
-				Position = UDim2.new(0, 0, 1),
-				BackgroundColor3 = Theme["Color Hub 2"]
-			}), "Frame")Make("Corner", FrameHolder)
-			
-			local ImageLabel = Create("ImageLabel", FrameHolder, {
-				Size = UDim2.new(0, 30, 0, 30),
-				Position = UDim2.new(0, 7, 0, 7),
-				Image = Logo,
-				BackgroundTransparency = 1
-			})Make("Corner", ImageLabel, UDim.new(0, 4))Make("Stroke", ImageLabel)
-			
-			local LTitle = InsertTheme(Create("TextLabel", FrameHolder, {
-				Size = UDim2.new(1, -52, 0, 15),
-				Position = UDim2.new(0, 44, 0, 7),
-				Font = Enum.Font.GothamBold,
-				TextColor3 = Theme["Color Text"],
-				TextXAlignment = "Left",
-				BackgroundTransparency = 1,
-				TextSize = 10,
-				Text = Title
-			}), "Text")
-			
-			local LDesc = InsertTheme(Create("TextLabel", FrameHolder, {
-				Size = UDim2.new(1, -52, 0, 0),
-				Position = UDim2.new(0, 44, 0, 22),
-				TextWrapped = "Y",
-				AutomaticSize = "Y",
-				Font = Enum.Font.Gotham,
-				TextColor3 = Theme["Color Dark Text"],
-				TextXAlignment = "Left",
-				BackgroundTransparency = 1,
-				TextSize = 8,
-				Text = Desc
-			}), "DarkText")
-			
-			local JoinButton = Create("TextButton", FrameHolder, {
-				Size = UDim2.new(1, -14, 0, 16),
-				AnchorPoint = Vector2.new(0.5, 1),
-				Position = UDim2.new(0.5, 0, 1, -7),
-				Text = "Join Server",
-				Font = Enum.Font.GothamBold,
-				TextSize = 12,
-				TextColor3 = Color3.fromRGB(220, 220, 220),
-				BackgroundColor3 = Color3.fromRGB(50, 150, 50)
-			})Make("Corner", JoinButton, UDim.new(0, 5))
-			
-			local ClickDelay
-			JoinButton.Activated:Connect(function()
-				setclipboard(Invite)
-				if ClickDelay then return end
-				
-				ClickDelay = true
-				SetProps(JoinButton, {
-					Text = "Copied to Clipboard",
-					BackgroundColor3 = Color3.fromRGB(100, 100, 100),
-					TextColor3 = Color3.fromRGB(150, 150, 150)
-				})task.wait(5)
-				SetProps(JoinButton, {
-					Text = "Join Server",
-					BackgroundColor3 = Color3.fromRGB(50, 150, 50),
-					TextColor3 = Color3.fromRGB(220, 220, 220)
-				})ClickDelay = false
-			end)
-			
-			local DiscordInvite = {}
-			function DiscordInvite:Destroy() InviteHolder:Destroy() end
-			function DiscordInvite:Visible(...) Funcs:ToggleVisible(InviteHolder, ...) end
-			return DiscordInvite
-		end
-		return Tab
-	end
-	
-	CloseButton.Activated:Connect(Window.CloseBtn)
-	MinimizeButton.Activated:Connect(Window.MinimizeBtn)
-	return Window
-end
-
-return MyLibrary
+				CreateTween({Pencil, "ImageColor3", Theme["Color Theme"],_*
