@@ -1,3 +1,8 @@
+-- Lola Hub | Winter Royale Christmas Edition 3.0.0
+-- Redesign natalino: midnight evergreen, ruby red, champagne gold e neve.
+-- Dependencia: Icons.lua e carregado do repositorio original via HttpGet/loadstring.
+-- Requer um executor Roblox que suporte HttpGet, loadstring e as funcoes de arquivo usadas pelo painel.
+
 local MarketplaceService = game:GetService("MarketplaceService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -5,55 +10,50 @@ local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local CoreGui = game:GetService("CoreGui")
 local Players = game:GetService("Players")
+local ContentProvider = game:GetService("ContentProvider")
 local Player = Players.LocalPlayer
 local PlayerMouse = Player:GetMouse()
 
-local redzlib = {
+-- IMAGEM DO PAINEL LOLA HUB:
+-- 1) Envie o arquivo Lola_Hub_Painel_Fundo.png para o Roblox como imagem/decal.
+-- 2) Copie o ID publicado e substitua o texto abaixo pelo numero do asset.
+local LOLA_PANEL_IMAGE_ID = "88947787202799"
+
+local lolalib = {
 	Themes = {
+		Obsidian = {
+			["Color Hub 1"] = ColorSequence.new({
+				ColorSequenceKeypoint.new(0.00, Color3.fromRGB(4, 13, 12)),
+				ColorSequenceKeypoint.new(0.52, Color3.fromRGB(8, 28, 24)),
+				ColorSequenceKeypoint.new(1.00, Color3.fromRGB(42, 10, 19))
+			}),
+			["Color Hub 2"] = Color3.fromRGB(7, 18, 16),
+			["Color Stroke"] = Color3.fromRGB(179, 48, 59),
+			["Color Theme"] = Color3.fromRGB(218, 177, 105),
+			["Color Text"] = Color3.fromRGB(250, 241, 220),
+			["Color Dark Text"] = Color3.fromRGB(174, 190, 178)
+		},
 		Darker = {
 			["Color Hub 1"] = ColorSequence.new({
-				ColorSequenceKeypoint.new(0.00, Color3.fromRGB(25, 25, 25)),
-				ColorSequenceKeypoint.new(0.50, Color3.fromRGB(32.5, 32.5, 32.5)),
-				ColorSequenceKeypoint.new(1.00, Color3.fromRGB(25, 25, 25))
+				ColorSequenceKeypoint.new(0.00, Color3.fromRGB(4, 13, 12)),
+				ColorSequenceKeypoint.new(0.50, Color3.fromRGB(8, 28, 24)),
+				ColorSequenceKeypoint.new(1.00, Color3.fromRGB(42, 10, 19))
 			}),
-			["Color Hub 2"] = Color3.fromRGB(30, 30, 30),
-			["Color Stroke"] = Color3.fromRGB(40, 40, 40),
-			["Color Theme"] = Color3.fromRGB(88, 101, 242),
-			["Color Text"] = Color3.fromRGB(243, 243, 243),
-			["Color Dark Text"] = Color3.fromRGB(180, 180, 180)
-		},
-		Dark = {
-			["Color Hub 1"] = ColorSequence.new({
-				ColorSequenceKeypoint.new(0.00, Color3.fromRGB(40, 40, 40)),
-				ColorSequenceKeypoint.new(0.50, Color3.fromRGB(47.5, 47.5, 47.5)),
-				ColorSequenceKeypoint.new(1.00, Color3.fromRGB(40, 40, 40))
-			}),
-			["Color Hub 2"] = Color3.fromRGB(45, 45, 45),
-			["Color Stroke"] = Color3.fromRGB(65, 65, 65),
-			["Color Theme"] = Color3.fromRGB(65, 150, 255),
-			["Color Text"] = Color3.fromRGB(245, 245, 245),
-			["Color Dark Text"] = Color3.fromRGB(190, 190, 190)
-		},
-		Purple = {
-			["Color Hub 1"] = ColorSequence.new({
-				ColorSequenceKeypoint.new(0.00, Color3.fromRGB(27.5, 25, 30)),
-				ColorSequenceKeypoint.new(0.50, Color3.fromRGB(32.5, 32.5, 32.5)),
-				ColorSequenceKeypoint.new(1.00, Color3.fromRGB(27.5, 25, 30))
-			}),
-			["Color Hub 2"] = Color3.fromRGB(30, 30, 30),
-			["Color Stroke"] = Color3.fromRGB(40, 40, 40),
-			["Color Theme"] = Color3.fromRGB(150, 0, 255),
-			["Color Text"] = Color3.fromRGB(240, 240, 240),
-			["Color Dark Text"] = Color3.fromRGB(180, 180, 180)
+			["Color Hub 2"] = Color3.fromRGB(7, 18, 16),
+			["Color Stroke"] = Color3.fromRGB(179, 48, 59),
+			["Color Theme"] = Color3.fromRGB(218, 177, 105),
+			["Color Text"] = Color3.fromRGB(250, 241, 220),
+			["Color Dark Text"] = Color3.fromRGB(174, 190, 178)
 		}
 	},
 	Info = {
-		Version = "1.1.0"
+		Version = "3.0.0"
 	},
 	Save = {
-		UISize = {550, 380},
-		TabSize = 160,
-		Theme = "Darker"
+		-- Dimensoes-base desenhadas para escala adaptativa em desktop e notebook.
+		UISize = {1560, 878},
+		TabSize = 373,
+		Theme = "Obsidian"
 	},
 	Settings = {},
 	Connection = {},
@@ -65,15 +65,18 @@ local redzlib = {
 	Icons = loadstring(game:HttpGet("https://raw.githubusercontent.com/XenTz-Z/RedzLibV5/refs/heads/main/Icons.lua"))()
 }
 
-local ViewportSize = workspace.CurrentCamera.ViewportSize
-local UIScale = ViewportSize.Y / 450
+local CameraForScale = workspace.CurrentCamera
+local ViewportSize = CameraForScale and CameraForScale.ViewportSize or Vector2.new(1366, 768)
+-- Mantem o painel dentro da tela, sem multiplicar a janela por escalas gigantes.
+-- Escala responsiva para a janela maior: prioriza caber na tela sem cortar o painel.
+local UIScale = math.clamp(math.min(ViewportSize.X / 1600, ViewportSize.Y / 920), 0.62, 1.0)
 
-local Settings = redzlib.Settings
-local Flags = redzlib.Flags
+local Settings = lolalib.Settings
+local Flags = lolalib.Flags
 
 local SetProps, SetChildren, InsertTheme, Create do
 	InsertTheme = function(Instance, Type)
-		table.insert(redzlib.Instances, {
+		table.insert(lolalib.Instances, {
 			Instance = Instance,
 			Type = Type
 		})
@@ -122,14 +125,19 @@ local SetProps, SetChildren, InsertTheme, Create do
 			local decode = HttpService:JSONDecode(readfile(file))
 			
 			if type(decode) == "table" then
-				if rawget(decode, "UISize") then redzlib.Save["UISize"] = decode["UISize"] end
-				if rawget(decode, "TabSize") then redzlib.Save["TabSize"] = decode["TabSize"] end
-				if rawget(decode, "Theme") and VerifyTheme(decode["Theme"]) then redzlib.Save["Theme"] = decode["Theme"] end
+				if rawget(decode, "UISize") then lolalib.Save["UISize"] = decode["UISize"] end
+				if rawget(decode, "TabSize") then lolalib.Save["TabSize"] = decode["TabSize"] end
+				if rawget(decode, "Theme") and VerifyTheme(decode["Theme"]) then lolalib.Save["Theme"] = decode["Theme"] end
 			end
 		end
 	end
 	
-	pcall(Save, "redz library V5.json")
+	pcall(Save, "Lola Hub.json")
+	-- Migra o tamanho antigo padrao para a nova arte mais larga.
+	-- Tamanhos personalizados do usuario continuam preservados.
+	if type(lolalib.Save.UISize) == "table" and ((lolalib.Save.UISize[1] == 1440 and lolalib.Save.UISize[2] == 786) or (lolalib.Save.UISize[1] == 1560 and lolalib.Save.UISize[2] == 790)) then
+		lolalib.Save.UISize = {1560, 878}
+	end
 end
 
 local Funcs = {} do
@@ -141,9 +149,16 @@ local Funcs = {} do
 	end
 	
 	function Funcs:FireCallback(tab, ...)
+		local callbackArgs = table.pack(...)
 		for _,v in ipairs(tab) do
 			if type(v) == "function" then
-				task.spawn(v, ...)
+				local callback = v
+				task.spawn(function()
+					local ok, err = pcall(callback, table.unpack(callbackArgs, 1, callbackArgs.n))
+					if not ok then
+						warn("[Lola Hub] Erro em um botao/controle: " .. tostring(err))
+					end
+				end)
 			end
 		end
 	end
@@ -152,11 +167,11 @@ local Funcs = {} do
 		Obj.Visible = Bool ~= nil and Bool or Obj.Visible
 	end
 	
-	function Funcs:ToggleParent(Obj, Parent)
+	function Funcs:ToggleParent(Obj, Bool, Parent)
 		if Bool ~= nil then
-			Obj.Parent = Bool
+			Obj.Parent = Bool and Parent or nil
 		else
-			Obj.Parent = not Obj.Parent and Parent
+			Obj.Parent = not Obj.Parent and Parent or nil
 		end
 	end
 	
@@ -189,7 +204,7 @@ local Funcs = {} do
 	end
 end
 
-local Connections, Connection = {}, redzlib.Connection do
+local Connections, Connection = {}, lolalib.Connection do
 	local function NewConnectionList(List)
 		if type(List) ~= "table" then return end
 		
@@ -270,8 +285,13 @@ local GetFlag, SetFlag, CheckFlag do
 	end)
 end
 
+local PreviousGui = CoreGui:FindFirstChild("Lola Hub")
+if PreviousGui then PreviousGui:Destroy() end
+
 local ScreenGui = Create("ScreenGui", CoreGui, {
-	Name = "redz Library V5",
+	Name = "Lola Hub",
+	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+	ResetOnSpawn = false
 }, {
 	Create("UIScale", {
 		Scale = UIScale,
@@ -279,9 +299,80 @@ local ScreenGui = Create("ScreenGui", CoreGui, {
 	})
 })
 
-local ScreenFind = CoreGui:FindFirstChild(ScreenGui.Name)
-if ScreenFind and ScreenFind ~= ScreenGui then
-	ScreenFind:Destroy()
+-- Abertura cinematográfica curta: camada visual, sem bloquear a criação dos módulos.
+do
+	local Splash = Create("Frame", ScreenGui, {
+		Name = "LolaIntro",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundColor3 = Color3.fromRGB(5, 5, 10),
+		BackgroundTransparency = 0,
+		BorderSizePixel = 0,
+		ZIndex = 100
+	})
+	local SplashGradient = Create("UIGradient", Splash, {
+		Rotation = 35,
+		Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(5, 5, 10)),
+			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(22, 13, 38)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 8, 14))
+		})
+	})
+	local Brand = Create("TextLabel", Splash, {
+		Name = "Brand",
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.44),
+		Size = UDim2.fromOffset(420, 64),
+		BackgroundTransparency = 1,
+		Text = "LOLA  WINTER",
+		Font = Enum.Font.GothamBlack,
+		TextSize = 34,
+		TextColor3 = Color3.fromRGB(238, 218, 177),
+		TextTransparency = 1,
+		ZIndex = 101
+	})
+	local Sub = Create("TextLabel", Splash, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.53),
+		Size = UDim2.fromOffset(420, 24),
+		BackgroundTransparency = 1,
+		Text = "A PREMIUM CHRISTMAS EXPERIENCE",
+		Font = Enum.Font.GothamMedium,
+		TextSize = 11,
+		TextColor3 = Color3.fromRGB(177, 151, 219),
+		TextTransparency = 1,
+		ZIndex = 101
+	})
+	local Track = Create("Frame", Splash, {
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		Position = UDim2.fromScale(0.5, 0.61),
+		Size = UDim2.fromOffset(220, 3),
+		BackgroundColor3 = Color3.fromRGB(49, 40, 65),
+		BorderSizePixel = 0,
+		ZIndex = 101
+	})
+	local Fill = Create("Frame", Track, {
+		Size = UDim2.fromScale(0, 1),
+		BackgroundColor3 = Color3.fromRGB(202, 165, 99),
+		BorderSizePixel = 0,
+		ZIndex = 102
+	})
+	TweenService:Create(Brand, TweenInfo.new(0.55, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {TextTransparency = 0}):Play()
+	TweenService:Create(Sub, TweenInfo.new(0.65, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, 0.12), {TextTransparency = 0.12}):Play()
+	TweenService:Create(Fill, TweenInfo.new(1.05, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {Size = UDim2.fromScale(1, 1)}):Play()
+	task.delay(1.45, function()
+		if Splash and Splash.Parent then
+			TweenService:Create(Splash, TweenInfo.new(0.35, Enum.EasingStyle.Quint), {BackgroundTransparency = 1}):Play()
+			for _, item in ipairs(Splash:GetDescendants()) do
+				if item:IsA("TextLabel") then
+					TweenService:Create(item, TweenInfo.new(0.25), {TextTransparency = 1}):Play()
+				elseif item:IsA("Frame") then
+					TweenService:Create(item, TweenInfo.new(0.25), {BackgroundTransparency = 1}):Play()
+				end
+			end
+			task.wait(0.38)
+			if Splash then Splash:Destroy() end
+		end
+	end)
 end
 
 local function GetStr(val)
@@ -355,7 +446,7 @@ local function MakeDrag(Instance)
 end
 
 local function VerifyTheme(Theme)
-	for name,_ in pairs(redzlib.Themes) do
+	for name,_ in pairs(lolalib.Themes) do
 		if name == Theme then
 			return true
 		end
@@ -369,21 +460,21 @@ local function SaveJson(FileName, save)
 	end
 end
 
-local Theme = redzlib.Themes[redzlib.Save.Theme]
+local Theme = lolalib.Themes[lolalib.Save.Theme]
 
 local function AddEle(Name, Func)
-	redzlib.Elements[Name] = Func
+	lolalib.Elements[Name] = Func
 end
 
 local function Make(Ele, Instance, props, ...)
-	local Element = redzlib.Elements[Ele](Instance, props, ...)
+	local Element = lolalib.Elements[Ele](Instance, props, ...)
 	return Element
 end
 
 AddEle("Corner", function(parent, CornerRadius)
-	local New = SetProps(Create("UICorner", parent, {
+	local New = Create("UICorner", parent, {
 		CornerRadius = CornerRadius or UDim.new(0, 7)
-	}), props)
+	})
 	return New
 end)
 
@@ -457,7 +548,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
 	}), "DarkText")
 
 	local Frame = Make("Button", Instance, {
-		Size = UDim2.new(1, 0, 0, 25),
+		Size = UDim2.new(1, 0, 0, 44),
 		AutomaticSize = "Y",
 		Name = "Option"
 	})Make("Corner", Frame, UDim.new(0, 6))
@@ -523,7 +614,7 @@ local function GetColor(Instance)
 end
 
 -- /////////// --
-function redzlib:GetIcon(index)
+function lolalib:GetIcon(index)
 	if type(index) ~= "string" or index:find("rbxassetid://") or #index == 0 then
 		return index
 	end
@@ -543,15 +634,15 @@ function redzlib:GetIcon(index)
 	return firstMatch or index
 end
 
-function redzlib:SetTheme(NewTheme)
+function lolalib:SetTheme(NewTheme)
 	if not VerifyTheme(NewTheme) then return end
 	
-	redzlib.Save.Theme = NewTheme
-	SaveJson("redz library V5.json", redzlib.Save)
-	Theme = redzlib.Themes[NewTheme]
+	lolalib.Save.Theme = NewTheme
+	SaveJson("Lola Hub.json", lolalib.Save)
+	Theme = lolalib.Themes[NewTheme]
 	
-	Comnection:FireConnection("ThemeChanged", NewTheme)
-	table.foreach(redzlib.Instances, function(_,Val)
+	Connection:FireConnection("ThemeChanged", NewTheme)
+	table.foreach(lolalib.Instances, function(_,Val)
 		if Val.Type == "Gradient" then
 			Val.Instance.Color = Theme["Color Hub 1"]
 		elseif Val.Type == "Frame" then
@@ -570,14 +661,14 @@ function redzlib:SetTheme(NewTheme)
 	end)
 end
 
-function redzlib:SetScale(NewScale)
+function lolalib:SetScale(NewScale)
 	NewScale = ViewportSize.Y / math.clamp(NewScale, 300, 2000)
 	UIScale, ScreenGui.Scale.Scale = NewScale, NewScale
 end
 
-function redzlib:MakeWindow(Configs)
-	local WTitle = Configs[1] or Configs.Name or Configs.Title or "redz Library V5"
-	local WMiniText = Configs[2] or Configs.SubTitle or "by : redz9999"
+function lolalib:MakeWindow(Configs)
+	local WTitle = Configs[1] or Configs.Name or Configs.Title or "Lola Hub"
+	local WMiniText = Configs[2] or Configs.SubTitle or "by Lola"
 	
 	Settings.ScriptFile = Configs[3] or Configs.SaveFolder or false
 	
@@ -597,21 +688,109 @@ function redzlib:MakeWindow(Configs)
 		end
 	end;LoadFile()
 	
-	local UISizeX, UISizeY = unpack(redzlib.Save.UISize)
+	local UISizeX, UISizeY = unpack(lolalib.Save.UISize)
+	-- A arte tem proporcao panoramica; a coluna lateral ocupa 23,9%.
+	-- Corrige dimensoes antigas/incompletas e mantem o separador alinhado.
+	UISizeX = math.clamp(tonumber(UISizeX) or 1400, 1100, 1400)
+	UISizeY = math.clamp(tonumber(UISizeY) or 788, 620, 788)
+	lolalib.Save.UISize = {UISizeX, UISizeY}
+	lolalib.Save.TabSize = math.floor(UISizeX * 0.835 * 0.27)
 	local MainFrame = InsertTheme(Create("ImageButton", ScreenGui, {
 		Size = UDim2.fromOffset(UISizeX, UISizeY),
-		Position = UDim2.new(0.5, -UISizeX/2, 0.5, -UISizeY/2),
-		BackgroundTransparency = 0.03,
+		AnchorPoint = Vector2.new(0.5, 0.5),
+		-- UIScale esta no ScreenGui inteiro. Compensa a escala na posicao
+		-- para manter o centro real da janela no centro da tela (sem puxar
+		-- o painel para cima/esquerda em resolucoes menores).
+		Position = UDim2.fromOffset(ViewportSize.X / (2 * UIScale), ViewportSize.Y / (2 * UIScale)),
+		BackgroundColor3 = Color3.fromRGB(7, 3, 15),
+		BackgroundTransparency = 0,
+		AutoButtonColor = false,
 		Name = "Hub"
 	}), "Main")
-	Make("Gradient", MainFrame, {
-		Rotation = 45
-	})MakeDrag(MainFrame)
+	MainFrame.ClipsDescendants = true
+	MainFrame.BackgroundTransparency = 1
+	local PanelArtwork = Instance.new("ImageLabel")
+	PanelArtwork.Name = "LolaHubArtwork"
+	PanelArtwork.BackgroundTransparency = 1
+	PanelArtwork.BorderSizePixel = 0
+	PanelArtwork.Size = UDim2.fromScale(1, 1)
+	PanelArtwork.Position = UDim2.fromScale(0, 0)
+	PanelArtwork.ScaleType = Enum.ScaleType.Stretch
+	PanelArtwork.Image = (LOLA_PANEL_IMAGE_ID ~= "COLOQUE_O_ID_DA_IMAGEM_AQUI") and ("rbxassetid://" .. LOLA_PANEL_IMAGE_ID) or ""
+	PanelArtwork.ImageTransparency = 0
+	PanelArtwork.ZIndex = 0
+	PanelArtwork.Parent = MainFrame
+	-- Preload para detectar ID incorreto, imagem privada ou asset sem permissao.
+	task.spawn(function()
+		local loaded, loadError = pcall(function()
+			ContentProvider:PreloadAsync({PanelArtwork})
+		end)
+		if not loaded then
+			warn("[Lola Hub] Nao foi possivel carregar a arte. Confira o ID e as permissoes da imagem: " .. tostring(loadError))
+		elseif not PanelArtwork.IsLoaded then
+			warn("[Lola Hub] A imagem nao carregou. Verifique se o ID " .. tostring(LOLA_PANEL_IMAGE_ID) .. " e de uma imagem/decal publicado, aprovado e permitido para esta experiencia.")
+		else
+			print("[Lola Hub] Arte do painel carregada com sucesso.")
+		end
+	end)
+	MakeDrag(MainFrame)
+
+	-- Contorno neon com pulso discreto; respeita a paleta e nao interfere nos controles.
+	local PremiumOutline = Instance.new("UIStroke")
+	PremiumOutline.Name = "LolaPremiumOutline"
+	PremiumOutline.Color = Color3.fromRGB(190, 45, 255)
+	PremiumOutline.Thickness = 1.8
+	PremiumOutline.Transparency = 0.12
+	PremiumOutline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	PremiumOutline.Parent = MainFrame
+	local OutlinePulse = TweenService:Create(PremiumOutline, TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {Transparency = 0.38, Thickness = 2.5})
+	OutlinePulse:Play()
 	
-	local MainCorner = Make("Corner", MainFrame)
+	local MainCorner = Make("Corner", MainFrame, UDim.new(0, 16))
+	-- Acabamento sazonal: flocos decorativos nos cantos, sem bloquear cliques.
+	local HolidayTrim = Instance.new("Frame")
+	HolidayTrim.Name = "WinterRoyaleSnowTrim"
+	HolidayTrim.BackgroundTransparency = 1
+	HolidayTrim.Size = UDim2.fromScale(1, 1)
+	HolidayTrim.ZIndex = 18
+	HolidayTrim.Active = false
+	HolidayTrim.Parent = MainFrame
+	for i, spec in ipairs({
+		{"❄", 0.025, 0.08, 20}, {"✦", 0.94, 0.08, 15},
+		{"❅", 0.035, 0.91, 17}, {"✧", 0.95, 0.89, 16}
+	}) do
+		local flake = Instance.new("TextLabel")
+		flake.Name = "HolidayFlake" .. i
+		flake.BackgroundTransparency = 1
+		flake.Position = UDim2.fromScale(spec[2], spec[3])
+		flake.Size = UDim2.fromOffset(26, 26)
+		flake.Text = spec[1]
+		flake.TextSize = spec[4]
+		flake.Font = Enum.Font.GothamBold
+		flake.TextColor3 = (i % 2 == 0) and Color3.fromRGB(220, 177, 105) or Color3.fromRGB(220, 239, 231)
+		flake.TextTransparency = 0.18
+		flake.ZIndex = 18
+		flake.Active = false
+		flake.Parent = HolidayTrim
+	end
+	local MainScale = Instance.new("UIScale")
+	MainScale.Scale = 0.965
+	MainScale.Parent = MainFrame
+	TweenService:Create(MainScale, TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Scale = 1}):Play()
 	
-	local Components = Create("Folder", MainFrame, {
-		Name = "Components"
+	-- Camada de layout do painel: usa um Frame do mesmo tamanho da moldura
+	-- para que todos os menus, botoes e paginas sejam posicionados dentro da arte.
+	-- Um Folder nao possui dimensoes proprias para servir de referencia aos filhos
+	-- que usam UDim2 em escala; isso podia deixar partes do painel desalinhadas.
+	local Components = Create("Frame", MainFrame, {
+		Name = "Components",
+		-- Area util da arte: a imagem tem margem transparente/externa ao redor
+		-- da moldura. Todos os controles ficam dentro do retangulo roxo interno.
+		Size = UDim2.fromScale(0.835, 0.835),
+		Position = UDim2.fromScale(0.082, 0.105),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ClipsDescendants = true
 	})
 	
 	local DropdownHolder = Create("Folder", ScreenGui, {
@@ -619,7 +798,8 @@ function redzlib:MakeWindow(Configs)
 	})
 	
 	local TopBar = Create("Frame", Components, {
-		Size = UDim2.new(1, 0, 0, 28),
+		-- Cabeçalho contido na faixa superior da moldura interna.
+		Size = UDim2.new(1, 0, 0, 76),
 		BackgroundTransparency = 1,
 		Name = "Top Bar"
 	})
@@ -630,8 +810,8 @@ function redzlib:MakeWindow(Configs)
 		AutomaticSize = "XY",
 		Text = WTitle,
 		TextXAlignment = "Left",
-		TextSize = 12,
-		TextColor3 = Theme["Color Text"],
+		TextSize = 20,
+		TextColor3 = Color3.fromRGB(244, 232, 255),
 		BackgroundTransparency = 1,
 		Font = Enum.Font.GothamMedium,
 		Name = "Title"
@@ -646,14 +826,16 @@ function redzlib:MakeWindow(Configs)
 			BackgroundTransparency = 1,
 			TextXAlignment = "Left",
 			TextYAlignment = "Bottom",
-			TextSize = 8,
+			TextSize = 10,
 			Font = Enum.Font.Gotham,
 			Name = "SubTitle"
 		}), "DarkText")
 	}), "Text")
 	
+	Title.Visible = false
+
 	local MainScroll = InsertTheme(Create("ScrollingFrame", Components, {
-		Size = UDim2.new(0, redzlib.Save.TabSize, 1, -TopBar.Size.Y.Offset),
+		Size = UDim2.new(0, lolalib.Save.TabSize, 1, -TopBar.Size.Y.Offset),
 		ScrollBarImageColor3 = Theme["Color Theme"],
 		Position = UDim2.new(0, 0, 1, 0),
 		AnchorPoint = Vector2.new(0, 1),
@@ -664,7 +846,9 @@ function redzlib:MakeWindow(Configs)
 		AutomaticCanvasSize = "Y",
 		ScrollingDirection = "Y",
 		BorderSizePixel = 0,
-		Name = "Tab Scroll"
+		Name = "Tab Scroll",
+		ClipsDescendants = true,
+		BackgroundColor3 = Color3.fromRGB(8, 3, 18)
 	}, {
 		Create("UIPadding", {
 			PaddingLeft = UDim.new(0, 10),
@@ -672,10 +856,53 @@ function redzlib:MakeWindow(Configs)
 			PaddingTop = UDim.new(0, 10),
 			PaddingBottom = UDim.new(0, 10)
 		}), Create("UIListLayout", {
-			Padding = UDim.new(0, 5)
+			Padding = UDim.new(0, 8)
 		})
 	}), "ScrollBar")
 	
+
+    local SideBrand = Create("Frame", MainScroll, {
+        Name = "Lola Sidebar Brand",
+        Size = UDim2.new(1, 0, 0, 126),
+        BackgroundColor3 = Color3.fromRGB(11, 7, 20),
+        BackgroundTransparency = 0.08,
+        LayoutOrder = -100
+    })
+    Make("Corner", SideBrand, UDim.new(0, 12))
+    Make("Stroke", SideBrand, {Color = Color3.fromRGB(155, 30, 230), Transparency = 0.18, Thickness = 1.2})
+    SideBrand.BackgroundTransparency = 1
+    SideBrand.Size = UDim2.new(1, 0, 0, 178)
+    local BrandMark = Create("TextLabel", SideBrand, {
+        Size = UDim2.new(1, 0, 0, 42),
+        Position = UDim2.fromOffset(0, 5),
+        BackgroundTransparency = 1,
+        Text = "❄",
+        TextColor3 = Color3.fromRGB(196, 58, 255),
+        TextSize = 34,
+        Font = Enum.Font.GothamBold
+    })
+    local BrandTitle = Create("TextLabel", SideBrand, {
+        Size = UDim2.new(1, -8, 0, 30),
+        Position = UDim2.fromOffset(4, 51),
+        BackgroundTransparency = 1,
+        Text = "LOLA  WINTER",
+        TextColor3 = Color3.fromRGB(250, 241, 220),
+        TextSize = 21,
+        Font = Enum.Font.GothamBlack
+    })
+    local BrandSubtitle = Create("TextLabel", SideBrand, {
+        Size = UDim2.new(1, -8, 0, 18),
+        Position = UDim2.fromOffset(4, 84),
+        BackgroundTransparency = 1,
+        Text = "HOLIDAY ROYALE  •  PREMIUM",
+        TextColor3 = Color3.fromRGB(174, 142, 198),
+        TextSize = 9,
+        Font = Enum.Font.GothamMedium
+    })
+    BrandMark.Visible = false
+    BrandTitle.Visible = false
+    BrandSubtitle.Visible = false
+
 	local Containers = Create("Frame", Components, {
 		Size = UDim2.new(1, -MainScroll.Size.X.Offset, 1, -TopBar.Size.Y.Offset),
 		AnchorPoint = Vector2.new(1, 1),
@@ -703,8 +930,8 @@ function redzlib:MakeWindow(Configs)
 	
 	local function ControlSize()
 		local Pos1, Pos2 = ControlSize1.Position, ControlSize2.Position
-		ControlSize1.Position = UDim2.fromOffset(math.clamp(Pos1.X.Offset, 430, 1000), math.clamp(Pos1.Y.Offset, 200, 500))
-		ControlSize2.Position = UDim2.new(0, math.clamp(Pos2.X.Offset, 135, 250), 1, 0)
+		ControlSize1.Position = UDim2.fromOffset(math.clamp(Pos1.X.Offset, 1100, 1400), math.clamp(Pos1.Y.Offset, 620, 788))
+		ControlSize2.Position = UDim2.new(0, math.clamp(Pos2.X.Offset, 230, math.floor(MainFrame.Size.X.Offset * 0.835 * 0.32)), 1, 0)
 		
 		MainScroll.Size = UDim2.new(0, ControlSize2.Position.X.Offset, 1, -TopBar.Size.Y.Offset)
 		Containers.Size = UDim2.new(1, -MainScroll.Size.X.Offset, 1, -TopBar.Size.Y.Offset)
@@ -716,14 +943,14 @@ function redzlib:MakeWindow(Configs)
 	
 	ConnectSave(ControlSize1, function()
 		if not Minimized then
-			redzlib.Save.UISize = {MainFrame.Size.X.Offset, MainFrame.Size.Y.Offset}
-			SaveJson("redz library V5.json", redzlib.Save)
+			lolalib.Save.UISize = {MainFrame.Size.X.Offset, MainFrame.Size.Y.Offset}
+			SaveJson("Lola Hub.json", lolalib.Save)
 		end
 	end)
 	
 	ConnectSave(ControlSize2, function()
-		redzlib.Save.TabSize = MainScroll.Size.X.Offset
-		SaveJson("redz library V5.json", redzlib.Save)
+		lolalib.Save.TabSize = MainScroll.Size.X.Offset
+		SaveJson("Lola Hub.json", lolalib.Save)
 	end)
 	
 	local ButtonsFolder = Create("Folder", TopBar, {
@@ -931,9 +1158,9 @@ function redzlib:MakeWindow(Configs)
 	end
 	function Window:SelectTab(TabSelect)
 		if type(TabSelect) == "number" then
-			redzlib.Tabs[TabSelect].func:Enable()
+			lolalib.Tabs[TabSelect].func:Enable()
 		else
-			for _,Tab in pairs(redzlib.Tabs) do
+			for _,Tab in pairs(lolalib.Tabs) do
 				if Tab.Cont == TabSelect.Cont then
 					Tab.func:Enable()
 				end
@@ -941,19 +1168,33 @@ function redzlib:MakeWindow(Configs)
 		end
 	end
 	
+	-- A arte da imagem ja desenha o X no topo; este botao transparente torna o X funcional.
+    CloseButton.Visible = false
+    MinimizeButton.Visible = false
+    local ArtworkClose = Instance.new("TextButton")
+    ArtworkClose.Name = "LolaArtworkClose"
+    ArtworkClose.Text = ""
+    ArtworkClose.BackgroundTransparency = 1
+    ArtworkClose.BorderSizePixel = 0
+    ArtworkClose.Size = UDim2.fromOffset(64, 64)
+    ArtworkClose.Position = UDim2.new(0.88, -32, 0.14, -32)
+    ArtworkClose.ZIndex = 20
+    ArtworkClose.Parent = MainFrame
+    ArtworkClose.Activated:Connect(function() Window:CloseBtn() end)
+
 	local ContainerList = {}
 	function Window:MakeTab(paste, Configs)
 		if type(paste) == "table" then Configs = paste end
 		local TName = Configs[1] or Configs.Title or "Tab!"
 		local TIcon = Configs[2] or Configs.Icon or ""
 		
-		TIcon = redzlib:GetIcon(TIcon)
+		TIcon = lolalib:GetIcon(TIcon)
 		if not TIcon:find("rbxassetid://") or TIcon:gsub("rbxassetid://", ""):len() < 6 then
 			TIcon = false
 		end
 		
 		local TabSelect = Make("Button", MainScroll, {
-			Size = UDim2.new(1, 0, 0, 24)
+			Size = UDim2.new(1, 0, 0, 46)
 		})Make("Corner", TabSelect)
 		
 		local LabelTitle = InsertTheme(Create("TextLabel", TabSelect, {
@@ -963,7 +1204,7 @@ function redzlib:MakeWindow(Configs)
 			Font = Enum.Font.GothamMedium,
 			Text = TName,
 			TextColor3 = Theme["Color Text"],
-			TextSize = 10,
+			TextSize = 12,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTransparency = (FirstTab and 0.3) or 0,
 			TextTruncate = "AtEnd"
@@ -971,7 +1212,7 @@ function redzlib:MakeWindow(Configs)
 		
 		local LabelIcon = InsertTheme(Create("ImageLabel", TabSelect, {
 			Position = UDim2.new(0, 8, 0.5),
-			Size = UDim2.new(0, 13, 0, 13),
+			Size = UDim2.new(0, 17, 0, 17),
 			AnchorPoint = Vector2.new(0, 0.5),
 			Image = TIcon or "",
 			BackgroundTransparency = 1,
@@ -1006,7 +1247,7 @@ function redzlib:MakeWindow(Configs)
 				PaddingTop = UDim.new(0, 10),
 				PaddingBottom = UDim.new(0, 10)
 			}), Create("UIListLayout", {
-				Padding = UDim.new(0, 5)
+				Padding = UDim.new(0, 8)
 			})
 		}), "ScrollBar")
 		
@@ -1023,7 +1264,7 @@ function redzlib:MakeWindow(Configs)
 			end
 			Container.Parent = Containers
 			Container.Size = UDim2.new(1, 0, 1, 150)
-			table.foreach(redzlib.Tabs, function(_,Tab)
+			table.foreach(lolalib.Tabs, function(_,Tab)
 				if Tab.Cont ~= Container then
 					Tab.func:Disable()
 				end
@@ -1038,7 +1279,7 @@ function redzlib:MakeWindow(Configs)
 		
 		FirstTab = true
 		local Tab = {}
-		table.insert(redzlib.Tabs, {TabInfo = {Name = TName, Icon = TIcon}, func = Tab, Cont = Container})
+		table.insert(lolalib.Tabs, {TabInfo = {Name = TName, Icon = TIcon}, func = Tab, Cont = Container})
 		Tab.Cont = Container
 		
 		function Tab:Disable()
@@ -1061,7 +1302,7 @@ function redzlib:MakeWindow(Configs)
 			local SectionName = type(Configs) == "string" and Configs or Configs[1] or Configs.Name or Configs.Title or Configs.Section
 			
 			local SectionFrame = Create("Frame", Container, {
-				Size = UDim2.new(1, 0, 0, 20),
+				Size = UDim2.new(1, 0, 0, 26),
 				BackgroundTransparency = 1,
 				Name = "Option"
 			})
@@ -1074,12 +1315,12 @@ function redzlib:MakeWindow(Configs)
 				Position = UDim2.new(0, 5),
 				BackgroundTransparency = 1,
 				TextTruncate = "AtEnd",
-				TextSize = 14,
+				TextSize = 16,
 				TextXAlignment = "Left"
 			}), "Text")
 			
 			local Section = {}
-			table.insert(redzlib.Options, {type = "Section", Name = SectionName, func = Section})
+			table.insert(lolalib.Options, {type = "Section", Name = SectionName, func = Section})
 			function Section:Visible(Bool)
 				if Bool == nil then SectionFrame.Visible = not SectionFrame.Visible return end
 				SectionFrame.Visible = Bool
@@ -1876,4 +2117,573 @@ function redzlib:MakeWindow(Configs)
 	return Window
 end
 
-return redzlib
+-- Inicializacao automatica da interface Lola Hub
+local LolaWindow = lolalib:MakeWindow({
+    Name = "LOLA HUB  •  WINTER ROYALE",
+    SubTitle = "CHRISTMAS EDITION 3.0  •  PREMIUM"
+})
+
+local InicioTab = LolaWindow:MakeTab({
+    Title = "Inicio",
+    Icon = "home"
+})
+
+-- A página inicial premium é montada no final, depois que todos os módulos são criados.\n
+-- Recursos adicionados ao Lola Hub (controles locais e recursos não destrutivos)
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local Camera = Workspace.CurrentCamera
+
+-- VEICULOS: selecionar carro, acompanhar com a camera e ajustar velocidade local.
+local VehicleTab = LolaWindow:MakeTab({Title = "Veículos", Icon = "car"})
+VehicleTab:AddSection({"Controles do veículo"})
+local selectedVehicleName = nil
+local vehicleNames = {}
+local function refreshVehicles()
+    table.clear(vehicleNames)
+    local folder = Workspace:FindFirstChild("Vehicles")
+    if folder then
+        for _, vehicle in ipairs(folder:GetChildren()) do
+            if vehicle:IsA("Model") then table.insert(vehicleNames, vehicle.Name) end
+        end
+    end
+    table.sort(vehicleNames)
+    return vehicleNames
+end
+local vehicleDropdown = VehicleTab:AddDropdown({
+    Name = "Selecionar veículo", Options = refreshVehicles(), Default = "",
+    Callback = function(value) selectedVehicleName = value end
+})
+VehicleTab:AddButton({Name = "Atualizar lista de veículos", Callback = function()
+    vehicleDropdown:Set(refreshVehicles(), true)
+end})
+local oldCameraSubject, oldCameraType
+VehicleTab:AddToggle({Name = "Acompanhar veículo com a câmera", Default = false, Callback = function(enabled)
+    if enabled then
+        local folder = Workspace:FindFirstChild("Vehicles")
+        local vehicle = folder and selectedVehicleName and folder:FindFirstChild(selectedVehicleName)
+        local seat = vehicle and vehicle:FindFirstChildWhichIsA("VehicleSeat", true)
+        if not seat then warn("Selecione um veículo com assento.") return end
+        oldCameraSubject, oldCameraType = Camera.CameraSubject, Camera.CameraType
+        Camera.CameraSubject = seat
+        Camera.CameraType = Enum.CameraType.Follow
+    else
+        Camera.CameraSubject = oldCameraSubject or (LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid"))
+        Camera.CameraType = oldCameraType or Enum.CameraType.Custom
+    end
+end})
+VehicleTab:AddTextBox({Name = "Velocidade do assento", PlaceholderText = "Ex.: 80", Callback = function(value)
+    local speed = tonumber(value)
+    local character = LocalPlayer.Character
+    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+    local seat = humanoid and humanoid.SeatPart
+    if speed and speed >= 1 and speed <= 300 and seat and seat:IsA("VehicleSeat") then
+        seat.MaxSpeed = speed
+    else
+        warn("Entre no veículo e informe uma velocidade entre 1 e 300.")
+    end
+end})
+
+-- CASA: efeitos visuais somente no cliente, sem chamar RemoteEvents do jogo.
+local HouseTab = LolaWindow:MakeTab({Title = "Casa", Icon = "home"})
+HouseTab:AddSection({"Efeitos visuais locais"})
+local houseRgbConnection
+HouseTab:AddToggle({Name = "RGB na minha casa (só na minha tela)", Default = false, Callback = function(enabled)
+    if houseRgbConnection then houseRgbConnection:Disconnect() houseRgbConnection = nil end
+    if enabled then
+        houseRgbConnection = RunService.RenderStepped:Connect(function()
+            local lots = Workspace:FindFirstChild("001_Lots")
+            local myHouse = lots and lots:FindFirstChild(LocalPlayer.Name .. "House")
+            local model = myHouse and myHouse:FindFirstChild("HousePickedByPlayer")
+            model = model and model:FindFirstChild("HouseModel")
+            if model then
+                local color = Color3.fromHSV((os.clock() * 0.15) % 1, 0.85, 1)
+                for _, part in ipairs(model:GetDescendants()) do
+                    if part:IsA("BasePart") then part.Color = color end
+                end
+            end
+        end)
+    end
+end})
+HouseTab:AddParagraph({Title = "Aviso", Text = "As alterações visuais desta aba aparecem apenas na sua tela. Não removem bloqueios nem alteram permissões do servidor."})
+
+-- JOGADORES: lista e espectador local; não move nem afeta outros jogadores.
+local PlayerTab = LolaWindow:MakeTab({Title = "Jogadores", Icon = "users"})
+PlayerTab:AddSection({"Lista e câmera"})
+local selectedPlayerName
+local function getPlayerNames()
+    local names = {}
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer then table.insert(names, player.Name) end
+    end
+    table.sort(names)
+    return names
+end
+local playerDropdown = PlayerTab:AddDropdown({Name = "Selecionar jogador", Options = getPlayerNames(), Default = "", Callback = function(value)
+    selectedPlayerName = value
+end})
+PlayerTab:AddButton({Name = "Atualizar lista de jogadores", Callback = function()
+    playerDropdown:Set(getPlayerNames(), true)
+end})
+local spectating = false
+local savedSubject, savedType
+PlayerTab:AddToggle({Name = "Assistir jogador (câmera local)", Default = false, Callback = function(enabled)
+    spectating = enabled
+    if enabled then
+        local target = selectedPlayerName and Players:FindFirstChild(selectedPlayerName)
+        local targetHumanoid = target and target.Character and target.Character:FindFirstChildOfClass("Humanoid")
+        if not targetHumanoid then spectating = false warn("Selecione um jogador que esteja no jogo.") return end
+        savedSubject, savedType = Camera.CameraSubject, Camera.CameraType
+        Camera.CameraSubject, Camera.CameraType = targetHumanoid, Enum.CameraType.Custom
+    else
+        local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        Camera.CameraSubject = savedSubject or humanoid
+        Camera.CameraType = savedType or Enum.CameraType.Custom
+    end
+end})
+Players.PlayerRemoving:Connect(function(player)
+    if spectating and player.Name == selectedPlayerName then
+        spectating = false
+        Camera.CameraSubject = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        Camera.CameraType = Enum.CameraType.Custom
+    end
+end)
+
+-- MUSICA: controles locais de audio; nao dispara RemoteEvents privados do jogo.
+local MusicTab = LolaWindow:MakeTab({Title = "Música", Icon = "music"})
+MusicTab:AddSection({"Player de música"})
+local SoundService = game:GetService("SoundService")
+local localSound
+local musicVolume = 0.5
+local musicLooped = false
+local function stopLocalMusic()
+    if localSound then
+        localSound:Stop()
+        localSound:Destroy()
+        localSound = nil
+    end
+end
+MusicTab:AddTextBox({Name = "ID da música", PlaceholderText = "Digite o ID do áudio e pressione Enter", Callback = function(value)
+    local id = tostring(value):match("%d+")
+    if not id then warn("ID inválido. Digite somente o número do áudio.") return end
+    stopLocalMusic()
+    localSound = Instance.new("Sound")
+    localSound.Name = "LolaHubLocalMusic"
+    localSound.SoundId = "rbxassetid://" .. id
+    localSound.Volume = musicVolume
+    localSound.Looped = musicLooped
+    localSound.Parent = SoundService
+    localSound:Play()
+end})
+MusicTab:AddSlider({Name = "Volume", Min = 0, Max = 100, Default = 50, Increase = 1, Callback = function(value)
+    musicVolume = math.clamp(tonumber(value) or 50, 0, 100) / 100
+    if localSound then localSound.Volume = musicVolume end
+end})
+MusicTab:AddToggle({Name = "Repetir música", Default = false, Callback = function(enabled)
+    musicLooped = enabled
+    if localSound then localSound.Looped = enabled end
+end})
+MusicTab:AddButton({Name = "Pausar música", Callback = function()
+    if localSound and localSound.IsPlaying then localSound:Pause() end
+end})
+MusicTab:AddButton({Name = "Continuar música", Callback = function()
+    if localSound then localSound:Resume() end
+end})
+MusicTab:AddButton({Name = "Parar música", Callback = stopLocalMusic})
+MusicTab:AddParagraph({Title = "Importante", Text = "Este player toca somente para você. Para outros jogadores ouvirem, use o rádio ou sistema de música oficial do Brookhaven dentro do próprio jogo; o Lola Hub não força áudio global nem chama eventos internos privados."})
+
+-- TELEPORTES: destinos públicos do mapa, sem interagir com outros jogadores.
+local TeleportTab = LolaWindow:MakeTab({Title = "Teleportes", Icon = "map-pin"})
+TeleportTab:AddSection({"Locais do mapa"})
+local teleportLocations = {
+    {"Hotel", CFrame.new(192, 4, 272)}, {"Centro urbano", CFrame.new(136, 4, 117)},
+    {"Área criminal", CFrame.new(-119, -28, 235)}, {"Casa abandonada", CFrame.new(986, 4, 63)},
+    {"Escola", CFrame.new(-312, 4, 211)}, {"Hospital", CFrame.new(-309, 4, 71)},
+    {"Banco", CFrame.new(2.28, 4.65, 254.58)}, {"Loja de roupas", CFrame.new(-46.15, 4.65, 253.20)},
+    {"Veterinário", CFrame.new(-88.48, 22.05, 262.34)}, {"Cafeteria", CFrame.new(-97.12, 4.65, 254.99)},
+    {"Ilha isolada", CFrame.new(-1925, 23, 127)}, {"Subir montanha", CFrame.new(-670, 251, 765)}
+}
+for _, destination in ipairs(teleportLocations) do
+    TeleportTab:AddButton({Name = destination[1], Callback = function()
+        local character = LocalPlayer.Character
+        local root = character and character:FindFirstChild("HumanoidRootPart")
+        if root then root.CFrame = destination[2] else warn("Personagem ainda não carregou.") end
+    end})
+end
+
+-- JOGADOR LOCAL: ajustes temporários no proprio personagem.
+local LocalTab = LolaWindow:MakeTab({Title = "Jogador Local", Icon = "user"})
+LocalTab:AddSection({"Movimento local"})
+LocalTab:AddTextBox({Name = "Velocidade de caminhada", PlaceholderText = "16 a 100", Callback = function(value)
+    local number = tonumber(value)
+    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid and number and number >= 16 and number <= 100 then humanoid.WalkSpeed = number else warn("Use um valor entre 16 e 100.") end
+end})
+LocalTab:AddTextBox({Name = "Força do pulo", PlaceholderText = "50 a 150", Callback = function(value)
+    local number = tonumber(value)
+    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid and number and number >= 50 and number <= 150 then
+        humanoid.UseJumpPower = true
+        humanoid.JumpPower = number
+    else warn("Use um valor entre 50 e 150.") end
+end})
+LocalTab:AddButton({Name = "Restaurar movimento padrão", Callback = function()
+    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+    if humanoid then humanoid.WalkSpeed = 16 humanoid.UseJumpPower = true humanoid.JumpPower = 50 end
+end})
+
+
+-- DASHBOARD LOLA HUB: layout premium com identidade visual propria.
+do
+    local container = InicioTab.Cont
+    for _, child in ipairs(container:GetChildren()) do
+        if child:IsA("GuiObject") and child.Name ~= "UIListLayout" and child.Name ~= "UIPadding" then
+            child:Destroy()
+        end
+    end
+
+    local purple = Color3.fromRGB(183, 28, 255)
+    local purpleBright = Color3.fromRGB(211, 74, 255)
+    local dark = Color3.fromRGB(9, 7, 16)
+    local panel = Color3.fromRGB(15, 11, 25)
+    local muted = Color3.fromRGB(177, 164, 196)
+    local white = Color3.fromRGB(248, 241, 255)
+
+    local function make(className, parent, props)
+        local obj = Instance.new(className)
+        for key, value in pairs(props or {}) do obj[key] = value end
+        obj.Parent = parent
+        return obj
+    end
+
+    local function round(obj, radius)
+        make("UICorner", obj, {CornerRadius = UDim.new(0, radius or 12)})
+    end
+
+    local function outline(obj, color, thickness, transparency)
+        return make("UIStroke", obj, {
+            Color = color or purple,
+            Thickness = thickness or 1,
+            Transparency = transparency or 0.15
+        })
+    end
+
+    local function label(parent, text, pos, size, fontSize, color, bold)
+        return make("TextLabel", parent, {
+            BackgroundTransparency = 1,
+            Position = pos,
+            Size = size,
+            Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham,
+            Text = text,
+            TextColor3 = color or white,
+            TextSize = fontSize or 14,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextYAlignment = Enum.TextYAlignment.Center,
+            TextWrapped = true
+        })
+    end
+
+    local root = make("Frame", container, {
+        Name = "LolaPremiumDashboard",
+        Size = UDim2.new(1, 0, 0, 545),
+        BackgroundTransparency = 1,
+        LayoutOrder = -100,
+        ClipsDescendants = false
+    })
+
+    -- Linha de assinatura visual no topo da central.
+    local headerAccent = make("Frame", root, {
+        Position = UDim2.fromOffset(62, 51),
+        Size = UDim2.new(0.34, 0, 0, 2),
+        BackgroundColor3 = purpleBright,
+        BorderSizePixel = 0
+    })
+    round(headerAccent, 2)
+    local headerGradient = make("UIGradient", headerAccent, {
+        Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(88, 20, 150)), ColorSequenceKeypoint.new(0.5, purpleBright), ColorSequenceKeypoint.new(1, Color3.fromRGB(88, 20, 150))})
+    })
+    TweenService:Create(headerGradient, TweenInfo.new(4, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), {Offset = Vector2.new(1, 0)}):Play()
+
+    -- Header: avatar, welcome and online status.
+    local avatar = make("ImageLabel", root, {
+        Position = UDim2.fromOffset(4, 2),
+        Size = UDim2.fromOffset(48, 48),
+        BackgroundColor3 = panel,
+        Image = ""
+    })
+    round(avatar, 24)
+    outline(avatar, purple, 1.5, 0.1)
+    local thumbOk, thumb = pcall(function()
+        return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
+    end)
+    if thumbOk then avatar.Image = thumb end
+
+    label(root, "Olá, " .. tostring(LocalPlayer.DisplayName or LocalPlayer.Name) .. "!", UDim2.fromOffset(62, 0), UDim2.new(0.58, -62, 0, 28), 21, white, true)
+    label(root, "Seu espaço de controle está pronto.", UDim2.fromOffset(63, 27), UDim2.new(0.58, -63, 0, 20), 12, muted, false)
+
+    local status = make("Frame", root, {
+        Position = UDim2.new(1, -142, 0, 10),
+        Size = UDim2.fromOffset(132, 30),
+        BackgroundColor3 = Color3.fromRGB(28, 13, 43)
+    })
+    round(status, 16)
+    outline(status, Color3.fromRGB(101, 28, 151), 1, 0.3)
+    local statusDot = make("Frame", status, {
+        Position = UDim2.fromOffset(12, 10),
+        Size = UDim2.fromOffset(9, 9),
+        BackgroundColor3 = Color3.fromRGB(35, 235, 113)
+    })
+    round(statusDot, 10)
+    TweenService:Create(statusDot, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {BackgroundTransparency = 0.55}):Play()
+    label(status, "CONECTADO", UDim2.fromOffset(28, 0), UDim2.new(1, -32, 1, 0), 11, white, true)
+
+    -- Three live summary cards (only values that can be read locally are shown).
+    local stats = make("Frame", root, {
+        Position = UDim2.fromOffset(0, 62),
+        Size = UDim2.new(1, 0, 0, 76),
+        BackgroundTransparency = 1
+    })
+    local statLayout = make("UIGridLayout", stats, {
+        CellPadding = UDim2.fromOffset(10, 0),
+        CellSize = UDim2.new(0.333, -7, 1, 0),
+        FillDirectionMaxCells = 3,
+        SortOrder = Enum.SortOrder.LayoutOrder
+    })
+
+    local function statCard(order, icon, heading, value, detail)
+        local card = make("Frame", stats, {
+            BackgroundColor3 = panel,
+            LayoutOrder = order
+        })
+        round(card, 13)
+        local cardStroke = outline(card, Color3.fromRGB(125, 28, 190), 1.2, 0.12)
+        card.MouseEnter:Connect(function()
+            TweenService:Create(card, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {BackgroundColor3 = Color3.fromRGB(27, 12, 43)}):Play()
+            TweenService:Create(cardStroke, TweenInfo.new(0.16), {Transparency = 0.02, Thickness = 1.7}):Play()
+        end)
+        card.MouseLeave:Connect(function()
+            TweenService:Create(card, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {BackgroundColor3 = panel}):Play()
+            TweenService:Create(cardStroke, TweenInfo.new(0.2), {Transparency = 0.12, Thickness = 1.2}):Play()
+        end)
+        make("UIGradient", card, {
+            Color = ColorSequence.new({
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(29, 10, 48)),
+                ColorSequenceKeypoint.new(1, dark)
+            }),
+            Rotation = 15
+        })
+        label(card, icon, UDim2.fromOffset(12, 7), UDim2.fromOffset(42, 58), 29, purpleBright, true)
+        label(card, heading, UDim2.fromOffset(60, 8), UDim2.new(1, -68, 0, 18), 12, white, false)
+        local valueLabel = label(card, value, UDim2.fromOffset(60, 25), UDim2.new(1, -68, 0, 25), 20, white, true)
+        local detailLabel = label(card, detail, UDim2.fromOffset(60, 50), UDim2.new(1, -68, 0, 17), 10, muted, false)
+        return valueLabel, detailLabel
+    end
+
+    statCard(1, "♛", "Módulos", "6", "Disponíveis")
+    local playerCountLabel = statCard(2, "♟", "Jogadores", tostring(#Players:GetPlayers()), "Neste servidor")
+    local fpsLabel = statCard(3, "⚡", "FPS", "--", "Medindo desempenho")
+
+    Players.PlayerAdded:Connect(function() playerCountLabel.Text = tostring(#Players:GetPlayers()) end)
+    Players.PlayerRemoving:Connect(function() task.defer(function() playerCountLabel.Text = tostring(#Players:GetPlayers()) end) end)
+    task.spawn(function()
+        while root.Parent do
+            local frames = 0
+            local connection = RunService.RenderStepped:Connect(function() frames = frames + 1 end)
+            task.wait(1)
+            if connection then connection:Disconnect() end
+            if fpsLabel and fpsLabel.Parent then fpsLabel.Text = tostring(frames) end
+        end
+    end)
+
+    -- Main two-column section.
+    local left = make("Frame", root, {
+        Position = UDim2.fromOffset(0, 150),
+        Size = UDim2.new(0.625, -5, 0, 310),
+        BackgroundColor3 = dark
+    })
+    round(left, 14)
+    outline(left, purple, 1.1, 0.18)
+    label(left, "⌘  Recursos em destaque", UDim2.fromOffset(14, 5), UDim2.new(0.75, 0, 0, 28), 16, white, true)
+    label(left, "ABRIR", UDim2.new(1, -62, 0, 5), UDim2.fromOffset(48, 28), 10, purpleBright, true)
+
+    local function moduleButton(parent, y, icon, title, desc, callback)
+        local row = make("TextButton", parent, {
+            Position = UDim2.fromOffset(10, y),
+            Size = UDim2.new(1, -20, 0, 49),
+            BackgroundColor3 = panel,
+            Text = "",
+            AutoButtonColor = false
+        })
+        round(row, 10)
+        local rowScale = make("UIScale", row, {Scale = 1})
+        local rowStroke = outline(row, Color3.fromRGB(105, 34, 153), 1, 0.32)
+        row.MouseEnter:Connect(function()
+            TweenService:Create(row, TweenInfo.new(0.14), {BackgroundColor3 = Color3.fromRGB(29, 13, 46)}):Play()
+            TweenService:Create(rowScale, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {Scale = 1.012}):Play()
+            TweenService:Create(rowStroke, TweenInfo.new(0.14), {Transparency = 0.02, Thickness = 1.5}):Play()
+        end)
+        row.MouseLeave:Connect(function()
+            TweenService:Create(row, TweenInfo.new(0.18), {BackgroundColor3 = panel}):Play()
+            TweenService:Create(rowScale, TweenInfo.new(0.18, Enum.EasingStyle.Quad), {Scale = 1}):Play()
+            TweenService:Create(rowStroke, TweenInfo.new(0.18), {Transparency = 0.32, Thickness = 1}):Play()
+        end)
+        label(row, icon, UDim2.fromOffset(10, 3), UDim2.fromOffset(38, 42), 23, purpleBright, true)
+        label(row, title, UDim2.fromOffset(54, 5), UDim2.new(1, -155, 0, 20), 13, white, true)
+        label(row, desc, UDim2.fromOffset(54, 25), UDim2.new(1, -155, 0, 17), 10, muted, false)
+        local action = make("TextLabel", row, {
+            Position = UDim2.new(1, -105, 0.5, -14),
+            Size = UDim2.fromOffset(94, 28),
+            BackgroundColor3 = Color3.fromRGB(111, 0, 214),
+            Text = "Abrir  ›",
+            TextColor3 = white,
+            TextSize = 11,
+            Font = Enum.Font.GothamBold
+        })
+        round(action, 14)
+        row.Activated:Connect(callback)
+        return row
+    end
+
+    moduleButton(left, 42, "🚗", "Veículos", "Lista, câmera e velocidade", function() VehicleTab:Enable() end)
+    moduleButton(left, 96, "♟", "Jogadores", "Lista e câmera local", function() PlayerTab:Enable() end)
+    moduleButton(left, 150, "♫", "Música", "Player de áudio local", function() MusicTab:Enable() end)
+    moduleButton(left, 204, "⌖", "Teleportes", "Locais do mapa", function() TeleportTab:Enable() end)
+
+    local right = make("Frame", root, {
+        Position = UDim2.new(0.625, 5, 0, 150),
+        Size = UDim2.new(0.375, -5, 0, 310),
+        BackgroundColor3 = dark
+    })
+    round(right, 14)
+    outline(right, purple, 1.1, 0.18)
+    label(right, "⚙  Configurações rápidas", UDim2.fromOffset(12, 5), UDim2.new(1, -24, 0, 28), 14, white, true)
+
+    local function quickToggle(y, title, initial, callback)
+        local button = make("TextButton", right, {
+            Position = UDim2.fromOffset(10, y),
+            Size = UDim2.new(1, -20, 0, 38),
+            BackgroundColor3 = panel,
+            Text = "",
+            AutoButtonColor = false
+        })
+        round(button, 9)
+        label(button, title, UDim2.fromOffset(10, 0), UDim2.new(1, -70, 1, 0), 11, white, false)
+        local track = make("Frame", button, {
+            Position = UDim2.new(1, -48, 0.5, -9),
+            Size = UDim2.fromOffset(38, 18),
+            BackgroundColor3 = initial and Color3.fromRGB(139, 0, 224) or Color3.fromRGB(66, 58, 76)
+        })
+        round(track, 12)
+        local knob = make("Frame", track, {
+            Position = initial and UDim2.new(1, -16, 0, 2) or UDim2.fromOffset(2, 2),
+            Size = UDim2.fromOffset(14, 14),
+            BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+        })
+        round(knob, 10)
+        local enabled = initial
+        button.Activated:Connect(function()
+            enabled = not enabled
+            TweenService:Create(track, TweenInfo.new(0.18, Enum.EasingStyle.Quad), {BackgroundColor3 = enabled and Color3.fromRGB(151, 20, 239) or Color3.fromRGB(66, 58, 76)}):Play()
+            TweenService:Create(knob, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = enabled and UDim2.new(1, -16, 0, 2) or UDim2.fromOffset(2, 2)}):Play()
+            callback(enabled)
+        end)
+    end
+
+    quickToggle(42, "Velocidade (32)", false, function(enabled)
+        local character = LocalPlayer.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if humanoid then humanoid.WalkSpeed = enabled and 32 or 16 end
+    end)
+    quickToggle(84, "Pulo alto (80)", false, function(enabled)
+        local character = LocalPlayer.Character
+        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid.UseJumpPower = true
+            humanoid.JumpPower = enabled and 80 or 50
+        end
+    end)
+    quickToggle(126, "Repetir música", musicLooped, function(enabled)
+        musicLooped = enabled
+        if localSound then localSound.Looped = enabled end
+    end)
+    quickToggle(168, "RGB na minha casa", false, function(enabled)
+        if houseRgbConnection then houseRgbConnection:Disconnect() houseRgbConnection = nil end
+        if enabled then
+            houseRgbConnection = RunService.RenderStepped:Connect(function()
+                local lots = Workspace:FindFirstChild("001_Lots")
+                local myHouse = lots and lots:FindFirstChild(LocalPlayer.Name .. "House")
+                local model = myHouse and myHouse:FindFirstChild("HousePickedByPlayer")
+                model = model and model:FindFirstChild("HouseModel")
+                if model then
+                    local color = Color3.fromHSV((os.clock() * 0.15) % 1, 0.85, 1)
+                    for _, part in ipairs(model:GetDescendants()) do
+                        if part:IsA("BasePart") then part.Color = color end
+                    end
+                end
+            end)
+        end
+    end)
+
+    local teleportButton = make("TextButton", right, {
+        Position = UDim2.fromOffset(10, 214),
+        Size = UDim2.new(1, -20, 0, 38),
+        BackgroundColor3 = Color3.fromRGB(105, 0, 205),
+        Text = "⌖   Abrir teleportes",
+        TextColor3 = white,
+        TextSize = 12,
+        Font = Enum.Font.GothamBold,
+        AutoButtonColor = true
+    })
+    round(teleportButton, 9)
+    teleportButton.Activated:Connect(function() TeleportTab:Enable() end)
+
+    local musicButton = make("TextButton", right, {
+        Position = UDim2.fromOffset(10, 260),
+        Size = UDim2.new(1, -20, 0, 38),
+        BackgroundColor3 = Color3.fromRGB(28, 15, 42),
+        Text = "♫   Abrir player de música",
+        TextColor3 = white,
+        TextSize = 11,
+        Font = Enum.Font.GothamBold,
+        AutoButtonColor = true
+    })
+    round(musicButton, 9)
+    outline(musicButton, Color3.fromRGB(104, 33, 147), 1, 0.25)
+    musicButton.Activated:Connect(function() MusicTab:Enable() end)
+
+    -- Bottom promotional banner and clear local-only note.
+    local banner = make("Frame", root, {
+        Position = UDim2.fromOffset(0, 470),
+        Size = UDim2.new(0.625, -5, 0, 66),
+        BackgroundColor3 = Color3.fromRGB(30, 8, 49)
+    })
+    round(banner, 12)
+    outline(banner, purple, 1, 0.1)
+    local bannerGradient = make("UIGradient", banner, {
+        Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(75, 0, 128)),
+            ColorSequenceKeypoint.new(0.48, Color3.fromRGB(24, 9, 39)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(83, 0, 132))
+        }),
+        Rotation = 10
+    })
+    TweenService:Create(bannerGradient, TweenInfo.new(6, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), {Offset = Vector2.new(1, 0)}):Play()
+    label(banner, "♛", UDim2.fromOffset(12, 3), UDim2.fromOffset(52, 58), 36, purpleBright, true)
+    label(banner, "LOLA HUB", UDim2.fromOffset(68, 8), UDim2.new(1, -78, 0, 27), 21, white, true)
+    label(banner, "WINTER ROYALE  •  CHRISTMAS 3.0", UDim2.fromOffset(69, 34), UDim2.new(1, -80, 0, 20), 10, Color3.fromRGB(255, 205, 99), true)
+
+    local note = make("Frame", root, {
+        Position = UDim2.new(0.625, 5, 0, 470),
+        Size = UDim2.new(0.375, -5, 0, 66),
+        BackgroundColor3 = panel
+    })
+    round(note, 12)
+    outline(note, Color3.fromRGB(132, 93, 42), 1, 0.25)
+    label(note, "CONTROLES LOCAIS", UDim2.fromOffset(12, 5), UDim2.new(1, -24, 0, 20), 11, Color3.fromRGB(255, 211, 112), true)
+    label(note, "Alguns ajustes afetam somente a sua sessão.", UDim2.fromOffset(12, 25), UDim2.new(1, -24, 0, 34), 10, muted, false)
+end
+
+
+return lolalib
