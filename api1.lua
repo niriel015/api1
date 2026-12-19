@@ -1,5 +1,5 @@
--- Lola Hub | Winter Royale Christmas Edition 3.0.0
--- Redesign natalino: midnight evergreen, ruby red, champagne gold e neve.
+-- LOLA BLACK LABEL | Premium Edition 4.0.0
+-- Interface reconstruida com identidade graphite / champagne e acabamento editorial.
 -- Dependencia: Icons.lua e carregado do repositorio original via HttpGet/loadstring.
 -- Requer um executor Roblox que suporte HttpGet, loadstring e as funcoes de arquivo usadas pelo painel.
 
@@ -14,40 +14,38 @@ local ContentProvider = game:GetService("ContentProvider")
 local Player = Players.LocalPlayer
 local PlayerMouse = Player:GetMouse()
 
--- IMAGEM DO PAINEL LOLA HUB:
--- 1) Envie o arquivo Lola_Hub_Painel_Fundo.png para o Roblox como imagem/decal.
--- 2) Copie o ID publicado e substitua o texto abaixo pelo numero do asset.
-local LOLA_PANEL_IMAGE_ID = "88947787202799"
+-- A interface usa superfícies nativas; não depende de imagem externa para renderizar.
+local LOLA_PANEL_IMAGE_ID = ""
 
 local lolalib = {
 	Themes = {
 		Obsidian = {
 			["Color Hub 1"] = ColorSequence.new({
-				ColorSequenceKeypoint.new(0.00, Color3.fromRGB(4, 13, 12)),
-				ColorSequenceKeypoint.new(0.52, Color3.fromRGB(8, 28, 24)),
-				ColorSequenceKeypoint.new(1.00, Color3.fromRGB(42, 10, 19))
+				ColorSequenceKeypoint.new(0.00, Color3.fromRGB(7, 8, 10)),
+				ColorSequenceKeypoint.new(0.52, Color3.fromRGB(17, 18, 21)),
+				ColorSequenceKeypoint.new(1.00, Color3.fromRGB(29, 25, 19))
 			}),
-			["Color Hub 2"] = Color3.fromRGB(7, 18, 16),
-			["Color Stroke"] = Color3.fromRGB(179, 48, 59),
-			["Color Theme"] = Color3.fromRGB(218, 177, 105),
-			["Color Text"] = Color3.fromRGB(250, 241, 220),
-			["Color Dark Text"] = Color3.fromRGB(174, 190, 178)
+			["Color Hub 2"] = Color3.fromRGB(13, 14, 16),
+			["Color Stroke"] = Color3.fromRGB(119, 103, 76),
+			["Color Theme"] = Color3.fromRGB(205, 177, 124),
+			["Color Text"] = Color3.fromRGB(245, 242, 234),
+			["Color Dark Text"] = Color3.fromRGB(151, 151, 146)
 		},
 		Darker = {
 			["Color Hub 1"] = ColorSequence.new({
 				ColorSequenceKeypoint.new(0.00, Color3.fromRGB(4, 13, 12)),
-				ColorSequenceKeypoint.new(0.50, Color3.fromRGB(8, 28, 24)),
-				ColorSequenceKeypoint.new(1.00, Color3.fromRGB(42, 10, 19))
+				ColorSequenceKeypoint.new(0.50, Color3.fromRGB(17, 18, 21)),
+				ColorSequenceKeypoint.new(1.00, Color3.fromRGB(29, 25, 19))
 			}),
-			["Color Hub 2"] = Color3.fromRGB(7, 18, 16),
-			["Color Stroke"] = Color3.fromRGB(179, 48, 59),
-			["Color Theme"] = Color3.fromRGB(218, 177, 105),
-			["Color Text"] = Color3.fromRGB(250, 241, 220),
-			["Color Dark Text"] = Color3.fromRGB(174, 190, 178)
+			["Color Hub 2"] = Color3.fromRGB(13, 14, 16),
+			["Color Stroke"] = Color3.fromRGB(119, 103, 76),
+			["Color Theme"] = Color3.fromRGB(205, 177, 124),
+			["Color Text"] = Color3.fromRGB(245, 242, 234),
+			["Color Dark Text"] = Color3.fromRGB(151, 151, 146)
 		}
 	},
 	Info = {
-		Version = "3.0.0"
+		Version = "4.0.0"
 	},
 	Save = {
 		-- Dimensoes-base desenhadas para escala adaptativa em desktop e notebook.
@@ -304,7 +302,7 @@ do
 	local Splash = Create("Frame", ScreenGui, {
 		Name = "LolaIntro",
 		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(5, 5, 10),
+		BackgroundColor3 = Color3.fromRGB(7, 8, 10),
 		BackgroundTransparency = 0,
 		BorderSizePixel = 0,
 		ZIndex = 100
@@ -312,9 +310,9 @@ do
 	local SplashGradient = Create("UIGradient", Splash, {
 		Rotation = 35,
 		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(5, 5, 10)),
-			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(22, 13, 38)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(8, 8, 14))
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(7, 8, 10)),
+			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(28, 27, 24)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 11, 13))
 		})
 	})
 	local Brand = Create("TextLabel", Splash, {
@@ -323,7 +321,7 @@ do
 		Position = UDim2.fromScale(0.5, 0.44),
 		Size = UDim2.fromOffset(420, 64),
 		BackgroundTransparency = 1,
-		Text = "LOLA  WINTER",
+		Text = "LOLA  BLACK LABEL",
 		Font = Enum.Font.GothamBlack,
 		TextSize = 34,
 		TextColor3 = Color3.fromRGB(238, 218, 177),
@@ -335,10 +333,10 @@ do
 		Position = UDim2.fromScale(0.5, 0.53),
 		Size = UDim2.fromOffset(420, 24),
 		BackgroundTransparency = 1,
-		Text = "A PREMIUM CHRISTMAS EXPERIENCE",
+		Text = "PRIVATE ACCESS  /  PREMIUM CONTROL SUITE",
 		Font = Enum.Font.GothamMedium,
 		TextSize = 11,
-		TextColor3 = Color3.fromRGB(177, 151, 219),
+		TextColor3 = Color3.fromRGB(164, 157, 143),
 		TextTransparency = 1,
 		ZIndex = 101
 	})
@@ -346,13 +344,13 @@ do
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.61),
 		Size = UDim2.fromOffset(220, 3),
-		BackgroundColor3 = Color3.fromRGB(49, 40, 65),
+		BackgroundColor3 = Color3.fromRGB(49, 47, 42),
 		BorderSizePixel = 0,
 		ZIndex = 101
 	})
 	local Fill = Create("Frame", Track, {
 		Size = UDim2.fromScale(0, 1),
-		BackgroundColor3 = Color3.fromRGB(202, 165, 99),
+		BackgroundColor3 = Color3.fromRGB(211, 184, 128),
 		BorderSizePixel = 0,
 		ZIndex = 102
 	})
@@ -702,13 +700,13 @@ function lolalib:MakeWindow(Configs)
 		-- para manter o centro real da janela no centro da tela (sem puxar
 		-- o painel para cima/esquerda em resolucoes menores).
 		Position = UDim2.fromOffset(ViewportSize.X / (2 * UIScale), ViewportSize.Y / (2 * UIScale)),
-		BackgroundColor3 = Color3.fromRGB(7, 3, 15),
+		BackgroundColor3 = Color3.fromRGB(10, 11, 13),
 		BackgroundTransparency = 0,
 		AutoButtonColor = false,
 		Name = "Hub"
 	}), "Main")
 	MainFrame.ClipsDescendants = true
-	MainFrame.BackgroundTransparency = 1
+	MainFrame.BackgroundTransparency = 0
 	local PanelArtwork = Instance.new("ImageLabel")
 	PanelArtwork.Name = "LolaHubArtwork"
 	PanelArtwork.BackgroundTransparency = 1
@@ -716,8 +714,9 @@ function lolalib:MakeWindow(Configs)
 	PanelArtwork.Size = UDim2.fromScale(1, 1)
 	PanelArtwork.Position = UDim2.fromScale(0, 0)
 	PanelArtwork.ScaleType = Enum.ScaleType.Stretch
-	PanelArtwork.Image = (LOLA_PANEL_IMAGE_ID ~= "COLOQUE_O_ID_DA_IMAGEM_AQUI") and ("rbxassetid://" .. LOLA_PANEL_IMAGE_ID) or ""
-	PanelArtwork.ImageTransparency = 0
+	PanelArtwork.Image = ""
+	PanelArtwork.BackgroundTransparency = 1
+	PanelArtwork.ImageTransparency = 1
 	PanelArtwork.ZIndex = 0
 	PanelArtwork.Parent = MainFrame
 	-- Preload para detectar ID incorreto, imagem privada ou asset sem permissao.
@@ -738,41 +737,28 @@ function lolalib:MakeWindow(Configs)
 	-- Contorno neon com pulso discreto; respeita a paleta e nao interfere nos controles.
 	local PremiumOutline = Instance.new("UIStroke")
 	PremiumOutline.Name = "LolaPremiumOutline"
-	PremiumOutline.Color = Color3.fromRGB(190, 45, 255)
-	PremiumOutline.Thickness = 1.8
-	PremiumOutline.Transparency = 0.12
+	PremiumOutline.Color = Color3.fromRGB(190, 164, 111)
+	PremiumOutline.Thickness = 1.15
+	PremiumOutline.Transparency = 0.24
 	PremiumOutline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	PremiumOutline.Parent = MainFrame
 	local OutlinePulse = TweenService:Create(PremiumOutline, TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {Transparency = 0.38, Thickness = 2.5})
 	OutlinePulse:Play()
 	
 	local MainCorner = Make("Corner", MainFrame, UDim.new(0, 16))
-	-- Acabamento sazonal: flocos decorativos nos cantos, sem bloquear cliques.
-	local HolidayTrim = Instance.new("Frame")
-	HolidayTrim.Name = "WinterRoyaleSnowTrim"
-	HolidayTrim.BackgroundTransparency = 1
-	HolidayTrim.Size = UDim2.fromScale(1, 1)
-	HolidayTrim.ZIndex = 18
-	HolidayTrim.Active = false
-	HolidayTrim.Parent = MainFrame
-	for i, spec in ipairs({
-		{"❄", 0.025, 0.08, 20}, {"✦", 0.94, 0.08, 15},
-		{"❅", 0.035, 0.91, 17}, {"✧", 0.95, 0.89, 16}
-	}) do
-		local flake = Instance.new("TextLabel")
-		flake.Name = "HolidayFlake" .. i
-		flake.BackgroundTransparency = 1
-		flake.Position = UDim2.fromScale(spec[2], spec[3])
-		flake.Size = UDim2.fromOffset(26, 26)
-		flake.Text = spec[1]
-		flake.TextSize = spec[4]
-		flake.Font = Enum.Font.GothamBold
-		flake.TextColor3 = (i % 2 == 0) and Color3.fromRGB(220, 177, 105) or Color3.fromRGB(220, 239, 231)
-		flake.TextTransparency = 0.18
-		flake.ZIndex = 18
-		flake.Active = false
-		flake.Parent = HolidayTrim
-	end
+	-- Assinatura visual Black Label: filete superior champagne, sem elementos sazonais.
+	local BrandRail = Instance.new("Frame")
+	BrandRail.Name = "BlackLabelRail"
+	BrandRail.BackgroundColor3 = Color3.fromRGB(205, 177, 124)
+	BrandRail.BorderSizePixel = 0
+	BrandRail.Size = UDim2.new(0.34, 0, 0, 2)
+	BrandRail.Position = UDim2.new(0.035, 0, 0.045, 0)
+	BrandRail.ZIndex = 18
+	BrandRail.Parent = MainFrame
+	local BrandRailGradient = Instance.new("UIGradient")
+	BrandRailGradient.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(75, 68, 54)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(230, 207, 158)), ColorSequenceKeypoint.new(1, Color3.fromRGB(75, 68, 54))})
+	BrandRailGradient.Parent = BrandRail
+
 	local MainScale = Instance.new("UIScale")
 	MainScale.Scale = 0.965
 	MainScale.Parent = MainFrame
@@ -786,8 +772,8 @@ function lolalib:MakeWindow(Configs)
 		Name = "Components",
 		-- Area util da arte: a imagem tem margem transparente/externa ao redor
 		-- da moldura. Todos os controles ficam dentro do retangulo roxo interno.
-		Size = UDim2.fromScale(0.835, 0.835),
-		Position = UDim2.fromScale(0.082, 0.105),
+		Size = UDim2.fromScale(0.94, 0.91),
+		Position = UDim2.fromScale(0.03, 0.07),
 		BackgroundTransparency = 1,
 		BorderSizePixel = 0,
 		ClipsDescendants = true
@@ -885,8 +871,8 @@ function lolalib:MakeWindow(Configs)
         Size = UDim2.new(1, -8, 0, 30),
         Position = UDim2.fromOffset(4, 51),
         BackgroundTransparency = 1,
-        Text = "LOLA  WINTER",
-        TextColor3 = Color3.fromRGB(250, 241, 220),
+        Text = "LOLA  BLACK LABEL",
+        TextColor3 = Color3.fromRGB(245, 242, 234),
         TextSize = 21,
         Font = Enum.Font.GothamBlack
     })
@@ -894,7 +880,7 @@ function lolalib:MakeWindow(Configs)
         Size = UDim2.new(1, -8, 0, 18),
         Position = UDim2.fromOffset(4, 84),
         BackgroundTransparency = 1,
-        Text = "HOLIDAY ROYALE  •  PREMIUM",
+        Text = "BLACK LABEL  •  PRIVATE ACCESS",
         TextColor3 = Color3.fromRGB(174, 142, 198),
         TextSize = 9,
         Font = Enum.Font.GothamMedium
@@ -2119,8 +2105,8 @@ end
 
 -- Inicializacao automatica da interface Lola Hub
 local LolaWindow = lolalib:MakeWindow({
-    Name = "LOLA HUB  •  WINTER ROYALE",
-    SubTitle = "CHRISTMAS EDITION 3.0  •  PREMIUM"
+    Name = "LOLA BLACK LABEL",
+    SubTitle = "PRIVATE EDITION  •  PREMIUM ACCESS"
 })
 
 local InicioTab = LolaWindow:MakeTab({
@@ -2335,7 +2321,7 @@ LocalTab:AddButton({Name = "Restaurar movimento padrão", Callback = function()
 end})
 
 
--- DASHBOARD LOLA HUB: layout premium com identidade visual propria.
+-- BLACK LABEL DASHBOARD: central de controle graphite com acentos champagne.
 do
     local container = InicioTab.Cont
     for _, child in ipairs(container:GetChildren()) do
@@ -2344,12 +2330,12 @@ do
         end
     end
 
-    local purple = Color3.fromRGB(183, 28, 255)
-    local purpleBright = Color3.fromRGB(211, 74, 255)
-    local dark = Color3.fromRGB(9, 7, 16)
-    local panel = Color3.fromRGB(15, 11, 25)
-    local muted = Color3.fromRGB(177, 164, 196)
-    local white = Color3.fromRGB(248, 241, 255)
+    local purple = Color3.fromRGB(112, 99, 73)
+    local purpleBright = Color3.fromRGB(220, 195, 143)
+    local dark = Color3.fromRGB(10, 11, 13)
+    local panel = Color3.fromRGB(19, 20, 22)
+    local muted = Color3.fromRGB(151, 151, 146)
+    local white = Color3.fromRGB(245, 242, 234)
 
     local function make(className, parent, props)
         local obj = Instance.new(className)
@@ -2402,7 +2388,7 @@ do
     })
     round(headerAccent, 2)
     local headerGradient = make("UIGradient", headerAccent, {
-        Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(88, 20, 150)), ColorSequenceKeypoint.new(0.5, purpleBright), ColorSequenceKeypoint.new(1, Color3.fromRGB(88, 20, 150))})
+        Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(75, 68, 54)), ColorSequenceKeypoint.new(0.5, purpleBright), ColorSequenceKeypoint.new(1, Color3.fromRGB(75, 68, 54))})
     })
     TweenService:Create(headerGradient, TweenInfo.new(4, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), {Offset = Vector2.new(1, 0)}):Play()
 
@@ -2421,12 +2407,12 @@ do
     if thumbOk then avatar.Image = thumb end
 
     label(root, "Olá, " .. tostring(LocalPlayer.DisplayName or LocalPlayer.Name) .. "!", UDim2.fromOffset(62, 0), UDim2.new(0.58, -62, 0, 28), 21, white, true)
-    label(root, "Seu espaço de controle está pronto.", UDim2.fromOffset(63, 27), UDim2.new(0.58, -63, 0, 20), 12, muted, false)
+    label(root, "Sua experiência premium está pronta.", UDim2.fromOffset(63, 27), UDim2.new(0.58, -63, 0, 20), 12, muted, false)
 
     local status = make("Frame", root, {
         Position = UDim2.new(1, -142, 0, 10),
         Size = UDim2.fromOffset(132, 30),
-        BackgroundColor3 = Color3.fromRGB(28, 13, 43)
+        BackgroundColor3 = Color3.fromRGB(25, 26, 27)
     })
     round(status, 16)
     outline(status, Color3.fromRGB(101, 28, 151), 1, 0.3)
@@ -2437,7 +2423,7 @@ do
     })
     round(statusDot, 10)
     TweenService:Create(statusDot, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {BackgroundTransparency = 0.55}):Play()
-    label(status, "CONECTADO", UDim2.fromOffset(28, 0), UDim2.new(1, -32, 1, 0), 11, white, true)
+    label(status, "ONLINE  /  SECURE", UDim2.fromOffset(28, 0), UDim2.new(1, -32, 1, 0), 11, white, true)
 
     -- Three live summary cards (only values that can be read locally are shown).
     local stats = make("Frame", root, {
@@ -2458,9 +2444,9 @@ do
             LayoutOrder = order
         })
         round(card, 13)
-        local cardStroke = outline(card, Color3.fromRGB(125, 28, 190), 1.2, 0.12)
+        local cardStroke = outline(card, Color3.fromRGB(120, 105, 77), 1.2, 0.12)
         card.MouseEnter:Connect(function()
-            TweenService:Create(card, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {BackgroundColor3 = Color3.fromRGB(27, 12, 43)}):Play()
+            TweenService:Create(card, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {BackgroundColor3 = Color3.fromRGB(28, 29, 29)}):Play()
             TweenService:Create(cardStroke, TweenInfo.new(0.16), {Transparency = 0.02, Thickness = 1.7}):Play()
         end)
         card.MouseLeave:Connect(function()
@@ -2469,7 +2455,7 @@ do
         end)
         make("UIGradient", card, {
             Color = ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(29, 10, 48)),
+                ColorSequenceKeypoint.new(0, Color3.fromRGB(29, 29, 27)),
                 ColorSequenceKeypoint.new(1, dark)
             }),
             Rotation = 15
@@ -2481,7 +2467,7 @@ do
         return valueLabel, detailLabel
     end
 
-    statCard(1, "♛", "Módulos", "6", "Disponíveis")
+    statCard(1, "◆", "Módulos", "6", "Disponíveis")
     local playerCountLabel = statCard(2, "♟", "Jogadores", tostring(#Players:GetPlayers()), "Neste servidor")
     local fpsLabel = statCard(3, "⚡", "FPS", "--", "Medindo desempenho")
 
@@ -2518,9 +2504,9 @@ do
         })
         round(row, 10)
         local rowScale = make("UIScale", row, {Scale = 1})
-        local rowStroke = outline(row, Color3.fromRGB(105, 34, 153), 1, 0.32)
+        local rowStroke = outline(row, Color3.fromRGB(105, 96, 75), 1, 0.32)
         row.MouseEnter:Connect(function()
-            TweenService:Create(row, TweenInfo.new(0.14), {BackgroundColor3 = Color3.fromRGB(29, 13, 46)}):Play()
+            TweenService:Create(row, TweenInfo.new(0.14), {BackgroundColor3 = Color3.fromRGB(31, 31, 30)}):Play()
             TweenService:Create(rowScale, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {Scale = 1.012}):Play()
             TweenService:Create(rowStroke, TweenInfo.new(0.14), {Transparency = 0.02, Thickness = 1.5}):Play()
         end)
@@ -2535,7 +2521,7 @@ do
         local action = make("TextLabel", row, {
             Position = UDim2.new(1, -105, 0.5, -14),
             Size = UDim2.fromOffset(94, 28),
-            BackgroundColor3 = Color3.fromRGB(111, 0, 214),
+            BackgroundColor3 = Color3.fromRGB(112, 94, 59),
             Text = "Abrir  ›",
             TextColor3 = white,
             TextSize = 11,
@@ -2558,7 +2544,7 @@ do
     })
     round(right, 14)
     outline(right, purple, 1.1, 0.18)
-    label(right, "⚙  Configurações rápidas", UDim2.fromOffset(12, 5), UDim2.new(1, -24, 0, 28), 14, white, true)
+    label(right, "PREFERÊNCIAS RÁPIDAS", UDim2.fromOffset(12, 5), UDim2.new(1, -24, 0, 28), 14, white, true)
 
     local function quickToggle(y, title, initial, callback)
         local button = make("TextButton", right, {
@@ -2573,7 +2559,7 @@ do
         local track = make("Frame", button, {
             Position = UDim2.new(1, -48, 0.5, -9),
             Size = UDim2.fromOffset(38, 18),
-            BackgroundColor3 = initial and Color3.fromRGB(139, 0, 224) or Color3.fromRGB(66, 58, 76)
+            BackgroundColor3 = initial and Color3.fromRGB(205, 177, 124) or Color3.fromRGB(61, 61, 58)
         })
         round(track, 12)
         local knob = make("Frame", track, {
@@ -2585,7 +2571,7 @@ do
         local enabled = initial
         button.Activated:Connect(function()
             enabled = not enabled
-            TweenService:Create(track, TweenInfo.new(0.18, Enum.EasingStyle.Quad), {BackgroundColor3 = enabled and Color3.fromRGB(151, 20, 239) or Color3.fromRGB(66, 58, 76)}):Play()
+            TweenService:Create(track, TweenInfo.new(0.18, Enum.EasingStyle.Quad), {BackgroundColor3 = enabled and Color3.fromRGB(205, 177, 124) or Color3.fromRGB(61, 61, 58)}):Play()
             TweenService:Create(knob, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = enabled and UDim2.new(1, -16, 0, 2) or UDim2.fromOffset(2, 2)}):Play()
             callback(enabled)
         end)
@@ -2629,7 +2615,7 @@ do
     local teleportButton = make("TextButton", right, {
         Position = UDim2.fromOffset(10, 214),
         Size = UDim2.new(1, -20, 0, 38),
-        BackgroundColor3 = Color3.fromRGB(105, 0, 205),
+        BackgroundColor3 = Color3.fromRGB(119, 99, 61),
         Text = "⌖   Abrir teleportes",
         TextColor3 = white,
         TextSize = 12,
@@ -2642,7 +2628,7 @@ do
     local musicButton = make("TextButton", right, {
         Position = UDim2.fromOffset(10, 260),
         Size = UDim2.new(1, -20, 0, 38),
-        BackgroundColor3 = Color3.fromRGB(28, 15, 42),
+        BackgroundColor3 = Color3.fromRGB(25, 26, 27),
         Text = "♫   Abrir player de música",
         TextColor3 = white,
         TextSize = 11,
@@ -2650,29 +2636,29 @@ do
         AutoButtonColor = true
     })
     round(musicButton, 9)
-    outline(musicButton, Color3.fromRGB(104, 33, 147), 1, 0.25)
+    outline(musicButton, Color3.fromRGB(115, 101, 74), 1, 0.25)
     musicButton.Activated:Connect(function() MusicTab:Enable() end)
 
     -- Bottom promotional banner and clear local-only note.
     local banner = make("Frame", root, {
         Position = UDim2.fromOffset(0, 470),
         Size = UDim2.new(0.625, -5, 0, 66),
-        BackgroundColor3 = Color3.fromRGB(30, 8, 49)
+        BackgroundColor3 = Color3.fromRGB(22, 23, 24)
     })
     round(banner, 12)
     outline(banner, purple, 1, 0.1)
     local bannerGradient = make("UIGradient", banner, {
         Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(75, 0, 128)),
-            ColorSequenceKeypoint.new(0.48, Color3.fromRGB(24, 9, 39)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(83, 0, 132))
+            ColorSequenceKeypoint.new(0, Color3.fromRGB(74, 67, 52)),
+            ColorSequenceKeypoint.new(0.48, Color3.fromRGB(18, 19, 20)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(74, 67, 52))
         }),
         Rotation = 10
     })
     TweenService:Create(bannerGradient, TweenInfo.new(6, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), {Offset = Vector2.new(1, 0)}):Play()
     label(banner, "♛", UDim2.fromOffset(12, 3), UDim2.fromOffset(52, 58), 36, purpleBright, true)
-    label(banner, "LOLA HUB", UDim2.fromOffset(68, 8), UDim2.new(1, -78, 0, 27), 21, white, true)
-    label(banner, "WINTER ROYALE  •  CHRISTMAS 3.0", UDim2.fromOffset(69, 34), UDim2.new(1, -80, 0, 20), 10, Color3.fromRGB(255, 205, 99), true)
+    label(banner, "LOLA BLACK LABEL", UDim2.fromOffset(68, 8), UDim2.new(1, -78, 0, 27), 21, white, true)
+    label(banner, "PRIVATE EDITION  /  BUILT FOR EXCELLENCE", UDim2.fromOffset(69, 34), UDim2.new(1, -80, 0, 20), 10, Color3.fromRGB(220, 195, 143), true)
 
     local note = make("Frame", root, {
         Position = UDim2.new(0.625, 5, 0, 470),
@@ -2681,8 +2667,8 @@ do
     })
     round(note, 12)
     outline(note, Color3.fromRGB(132, 93, 42), 1, 0.25)
-    label(note, "CONTROLES LOCAIS", UDim2.fromOffset(12, 5), UDim2.new(1, -24, 0, 20), 11, Color3.fromRGB(255, 211, 112), true)
-    label(note, "Alguns ajustes afetam somente a sua sessão.", UDim2.fromOffset(12, 25), UDim2.new(1, -24, 0, 34), 10, muted, false)
+    label(note, "BLACK LABEL  /  ACCESS", UDim2.fromOffset(12, 5), UDim2.new(1, -24, 0, 20), 11, Color3.fromRGB(220, 195, 143), true)
+    label(note, "Controle e personalize sua sessão.", UDim2.fromOffset(12, 25), UDim2.new(1, -24, 0, 34), 10, muted, false)
 end
 
 
