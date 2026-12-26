@@ -1,8 +1,3 @@
--- LOLA BLACK LABEL | Premium Edition 4.0.0
--- Interface reconstruida com identidade graphite / champagne e acabamento editorial.
--- Dependencia: Icons.lua e carregado do repositorio original via HttpGet/loadstring.
--- Requer um executor Roblox que suporte HttpGet, loadstring e as funcoes de arquivo usadas pelo painel.
-
 local MarketplaceService = game:GetService("MarketplaceService")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
@@ -10,48 +5,34 @@ local HttpService = game:GetService("HttpService")
 local RunService = game:GetService("RunService")
 local CoreGui = game:GetService("CoreGui")
 local Players = game:GetService("Players")
-local ContentProvider = game:GetService("ContentProvider")
 local Player = Players.LocalPlayer
 local PlayerMouse = Player:GetMouse()
 
--- A interface usa superfícies nativas; não depende de imagem externa para renderizar.
-local LOLA_PANEL_IMAGE_ID = ""
-
-local lolalib = {
+local MyLibrary = {
 	Themes = {
-		Obsidian = {
-			["Color Hub 1"] = ColorSequence.new({
-				ColorSequenceKeypoint.new(0.00, Color3.fromRGB(7, 8, 10)),
-				ColorSequenceKeypoint.new(0.52, Color3.fromRGB(17, 18, 21)),
-				ColorSequenceKeypoint.new(1.00, Color3.fromRGB(29, 25, 19))
-			}),
-			["Color Hub 2"] = Color3.fromRGB(13, 14, 16),
-			["Color Stroke"] = Color3.fromRGB(119, 103, 76),
-			["Color Theme"] = Color3.fromRGB(205, 177, 124),
-			["Color Text"] = Color3.fromRGB(245, 242, 234),
-			["Color Dark Text"] = Color3.fromRGB(151, 151, 146)
-		},
-		Darker = {
-			["Color Hub 1"] = ColorSequence.new({
-				ColorSequenceKeypoint.new(0.00, Color3.fromRGB(4, 13, 12)),
-				ColorSequenceKeypoint.new(0.50, Color3.fromRGB(17, 18, 21)),
-				ColorSequenceKeypoint.new(1.00, Color3.fromRGB(29, 25, 19))
-			}),
-			["Color Hub 2"] = Color3.fromRGB(13, 14, 16),
-			["Color Stroke"] = Color3.fromRGB(119, 103, 76),
-			["Color Theme"] = Color3.fromRGB(205, 177, 124),
-			["Color Text"] = Color3.fromRGB(245, 242, 234),
-			["Color Dark Text"] = Color3.fromRGB(151, 151, 146)
-		}
+	Main = {
+		["Color Hub 1"] = ColorSequence.new({
+			ColorSequenceKeypoint.new(0.00, Color3.fromRGB(0, 210, 255)),        -- Rosa escuro profundo
+			ColorSequenceKeypoint.new(0.20, Color3.fromRGB(0, 150, 200)),       -- Sombra rosada
+			ColorSequenceKeypoint.new(0.45, Color3.fromRGB(240, 250, 255)),       -- Rosa elegante
+			ColorSequenceKeypoint.new(0.70, Color3.fromRGB(130, 170, 190)),      -- Destaque suave
+			ColorSequenceKeypoint.new(1.00, Color3.fromRGB(180, 80, 130))      -- Luz rosada
+		}),..
+
+		["Color Hub 2"] = Color3.fromRGB(10, 18, 26),       -- Fundo principal
+		["Color Stroke"] = Color3.fromRGB(15, 28, 40),    -- Borda moderna
+		["Color Theme"] = Color3.fromRGB(20, 38, 52),       -- Inputs / botões
+		["Color Text"] = Color3.fromRGB(255, 240, 245),     -- Branco rosado suave
+		["Color Dark Text"] = Color3.fromRGB(200, 140, 170) -- Texto secundário
 	},
+},
 	Info = {
-		Version = "4.0.0"
+		Version = "1.1.0"
 	},
 	Save = {
-		-- Dimensoes-base desenhadas para escala adaptativa em desktop e notebook.
-		UISize = {1560, 878},
-		TabSize = 373,
-		Theme = "Obsidian"
+		UISize = {550, 380},
+		TabSize = 160,
+		Theme = "Main"
 	},
 	Settings = {},
 	Connection = {},
@@ -60,21 +41,839 @@ local lolalib = {
 	Options = {},
 	Flags = {},
 	Tabs = {},
-	Icons = loadstring(game:HttpGet("https://raw.githubusercontent.com/XenTz-Z/RedzLibV5/refs/heads/main/Icons.lua"))()
+	Icons = (function()
+		return {
+			["accessibility"] = "rbxassetid://10709751939",
+			["activity"] = "rbxassetid://10709752035",
+			["airvent"] = "rbxassetid://10709752131",
+			["airplay"] = "rbxassetid://10709752254",
+			["alarmcheck"] = "rbxassetid://10709752405",
+			["alarmclock"] = "rbxassetid://10709752630",
+			["alarmclockoff"] = "rbxassetid://10709752508",
+			["alarmminus"] = "rbxassetid://10709752732",
+			["alarmplus"] = "rbxassetid://10709752825",
+			["album"] = "rbxassetid://10709752906",
+			["alertcircle"] = "rbxassetid://10709752996",
+			["alertoctagon"] = "rbxassetid://10709753064",
+			["alerttriangle"] = "rbxassetid://10709753149",
+			["aligncenter"] = "rbxassetid://10709753570",
+			["aligncenterhorizontal"] = "rbxassetid://10709753272",
+			["aligncentervertical"] = "rbxassetid://10709753421",
+			["alignendhorizontal"] = "rbxassetid://10709753692",
+			["alignendvertical"] = "rbxassetid://10709753808",
+			["alignhorizontaldistributecenter"] = "rbxassetid://10747779791",
+			["alignhorizontaldistributeend"] = "rbxassetid://10747784534",
+			["alignhorizontaldistributestart"] = "rbxassetid://10709754118",
+			["alignhorizontaljustifycenter"] = "rbxassetid://10709754204",
+			["alignhorizontaljustifyend"] = "rbxassetid://10709754317",
+			["alignhorizontaljustifystart"] = "rbxassetid://10709754436",
+			["alignhorizontalspacearound"] = "rbxassetid://10709754590",
+			["alignhorizontalspacebetween"] = "rbxassetid://10709754749",
+			["alignjustify"] = "rbxassetid://10709759610",
+			["alignleft"] = "rbxassetid://10709759764",
+			["alignright"] = "rbxassetid://10709759895",
+			["alignstarthorizontal"] = "rbxassetid://10709760051",
+			["alignstartvertical"] = "rbxassetid://10709760244",
+			["alignverticaldistributecenter"] = "rbxassetid://10709760351",
+			["alignverticaldistributeend"] = "rbxassetid://10709760434",
+			["alignverticaldistributestart"] = "rbxassetid://10709760612",
+			["alignverticaljustifycenter"] = "rbxassetid://10709760814",
+			["alignverticaljustifyend"] = "rbxassetid://10709761003",
+			["alignverticaljustifystart"] = "rbxassetid://10709761176",
+			["alignverticalspacearound"] = "rbxassetid://10709761324",
+			["alignverticalspacebetween"] = "rbxassetid://10709761434",
+			["anchor"] = "rbxassetid://10709761530",
+			["angry"] = "rbxassetid://10709761629",
+			["annoyed"] = "rbxassetid://10709761722",
+			["aperture"] = "rbxassetid://10709761813",
+			["apple"] = "rbxassetid://10709761889",
+			["archive"] = "rbxassetid://10709762233",
+			["archiverestore"] = "rbxassetid://10709762058",
+			["armchair"] = "rbxassetid://10709762327",
+			["arrowbigdown"] = "rbxassetid://10747796644",
+			["arrowbigleft"] = "rbxassetid://10709762574",
+			["arrowbigright"] = "rbxassetid://10709762727",
+			["arrowbigup"] = "rbxassetid://10709762879",
+			["arrowdown"] = "rbxassetid://10709767827",
+			["arrowdowncircle"] = "rbxassetid://10709763034",
+			["arrowdownleft"] = "rbxassetid://10709767656",
+			["arrowdownright"] = "rbxassetid://10709767750",
+			["arrowleft"] = "rbxassetid://10709768114",
+			["arrowleftcircle"] = "rbxassetid://10709767936",
+			["arrowleftright"] = "rbxassetid://10709768019",
+			["arrowright"] = "rbxassetid://10709768347",
+			["arrowrightcircle"] = "rbxassetid://10709768226",
+			["arrowup"] = "rbxassetid://10709768939",
+			["arrowupcircle"] = "rbxassetid://10709768432",
+			["arrowupdown"] = "rbxassetid://10709768538",
+			["arrowupleft"] = "rbxassetid://10709768661",
+			["arrowupright"] = "rbxassetid://10709768787",
+			["asterisk"] = "rbxassetid://10709769095",
+			["atsign"] = "rbxassetid://10709769286",
+			["award"] = "rbxassetid://10709769406",
+			["axe"] = "rbxassetid://10709769508",
+			["axis3d"] = "rbxassetid://10709769598",
+			["baby"] = "rbxassetid://10709769732",
+			["backpack"] = "rbxassetid://10709769841",
+			["baggageclaim"] = "rbxassetid://10709769935",
+			["banana"] = "rbxassetid://10709770005",
+			["banknote"] = "rbxassetid://10709770178",
+			["barchart"] = "rbxassetid://10709773755",
+			["barchart2"] = "rbxassetid://10709770317",
+			["barchart3"] = "rbxassetid://10709770431",
+			["barchart4"] = "rbxassetid://10709770560",
+			["barcharthorizontal"] = "rbxassetid://10709773669",
+			["barcode"] = "rbxassetid://10747360675",
+			["baseline"] = "rbxassetid://10709773863",
+			["bath"] = "rbxassetid://10709773963",
+			["battery"] = "rbxassetid://10709774640",
+			["batterycharging"] = "rbxassetid://10709774068",
+			["batteryfull"] = "rbxassetid://10709774206",
+			["batterylow"] = "rbxassetid://10709774370",
+			["batterymedium"] = "rbxassetid://10709774513",
+			["beaker"] = "rbxassetid://10709774756",
+			["bed"] = "rbxassetid://10709775036",
+			["beddouble"] = "rbxassetid://10709774864",
+			["bedsingle"] = "rbxassetid://10709774968",
+			["beer"] = "rbxassetid://10709775167",
+			["bell"] = "rbxassetid://10709775704",
+			["bellminus"] = "rbxassetid://10709775241",
+			["belloff"] = "rbxassetid://10709775320",
+			["bellplus"] = "rbxassetid://10709775448",
+			["bellring"] = "rbxassetid://10709775560",
+			["bike"] = "rbxassetid://10709775894",
+			["binary"] = "rbxassetid://10709776050",
+			["bitcoin"] = "rbxassetid://10709776126",
+			["bluetooth"] = "rbxassetid://10709776655",
+			["bluetoothconnected"] = "rbxassetid://10709776240",
+			["bluetoothoff"] = "rbxassetid://10709776344",
+			["bluetoothsearching"] = "rbxassetid://10709776501",
+			["bold"] = "rbxassetid://10747813908",
+			["bomb"] = "rbxassetid://10709781460",
+			["bone"] = "rbxassetid://10709781605",
+			["book"] = "rbxassetid://10709781824",
+			["bookopen"] = "rbxassetid://10709781717",
+			["bookmark"] = "rbxassetid://10709782154",
+			["bookmarkminus"] = "rbxassetid://10709781919",
+			["bookmarkplus"] = "rbxassetid://10709782044",
+			["bot"] = "rbxassetid://10709782230",
+			["box"] = "rbxassetid://10709782497",
+			["boxselect"] = "rbxassetid://10709782342",
+			["boxes"] = "rbxassetid://10709782582",
+			["briefcase"] = "rbxassetid://10709782662",
+			["brush"] = "rbxassetid://10709782758",
+			["bug"] = "rbxassetid://10709782845",
+			["building"] = "rbxassetid://10709783051",
+			["building2"] = "rbxassetid://10709782939",
+			["bus"] = "rbxassetid://10709783137",
+			["cake"] = "rbxassetid://10709783217",
+			["calculator"] = "rbxassetid://10709783311",
+			["calendar"] = "rbxassetid://10709789505",
+			["calendarcheck"] = "rbxassetid://10709783474",
+			["calendarcheck2"] = "rbxassetid://10709783392",
+			["calendarclock"] = "rbxassetid://10709783577",
+			["calendardays"] = "rbxassetid://10709783673",
+			["calendarheart"] = "rbxassetid://10709783835",
+			["calendarminus"] = "rbxassetid://10709783959",
+			["calendaroff"] = "rbxassetid://10709788784",
+			["calendarplus"] = "rbxassetid://10709788937",
+			["calendarrange"] = "rbxassetid://10709789053",
+			["calendarsearch"] = "rbxassetid://10709789200",
+			["calendarx"] = "rbxassetid://10709789407",
+			["calendarx2"] = "rbxassetid://10709789329",
+			["camera"] = "rbxassetid://10709789686",
+			["cameraoff"] = "rbxassetid://10747822677",
+			["car"] = "rbxassetid://10709789810",
+			["carrot"] = "rbxassetid://10709789960",
+			["cast"] = "rbxassetid://10709790097",
+			["charge"] = "rbxassetid://10709790202",
+			["check"] = "rbxassetid://10709790644",
+			["checkcircle"] = "rbxassetid://10709790387",
+			["checkcircle2"] = "rbxassetid://10709790298",
+			["checksquare"] = "rbxassetid://10709790537",
+			["chefhat"] = "rbxassetid://10709790757",
+			["cherry"] = "rbxassetid://10709790875",
+			["chevrondown"] = "rbxassetid://10709790948",
+			["chevronfirst"] = "rbxassetid://10709791015",
+			["chevronlast"] = "rbxassetid://10709791130",
+			["chevronleft"] = "rbxassetid://10709791281",
+			["chevronright"] = "rbxassetid://10709791437",
+			["chevronup"] = "rbxassetid://10709791523",
+			["chevronsdown"] = "rbxassetid://10709796864",
+			["chevronsdownup"] = "rbxassetid://10709791632",
+			["chevronsleft"] = "rbxassetid://10709797151",
+			["chevronsleftright"] = "rbxassetid://10709797006",
+			["chevronsright"] = "rbxassetid://10709797382",
+			["chevronsrightleft"] = "rbxassetid://10709797274",
+			["chevronsup"] = "rbxassetid://10709797622",
+			["chevronsupdown"] = "rbxassetid://10709797508",
+			["chrome"] = "rbxassetid://10709797725",
+			["circle"] = "rbxassetid://10709798174",
+			["circledot"] = "rbxassetid://10709797837",
+			["circleellipsis"] = "rbxassetid://10709797985",
+			["circleslashed"] = "rbxassetid://10709798100",
+			["citrus"] = "rbxassetid://10709798276",
+			["clapperboard"] = "rbxassetid://10709798350",
+			["clipboard"] = "rbxassetid://10709799288",
+			["clipboardcheck"] = "rbxassetid://10709798443",
+			["clipboardcopy"] = "rbxassetid://10709798574",
+			["clipboardedit"] = "rbxassetid://10709798682",
+			["clipboardlist"] = "rbxassetid://10709798792",
+			["clipboardsignature"] = "rbxassetid://10709798890",
+			["clipboardtype"] = "rbxassetid://10709798999",
+			["clipboardx"] = "rbxassetid://10709799124",
+			["clock"] = "rbxassetid://10709805144",
+			["clock1"] = "rbxassetid://10709799535",
+			["clock10"] = "rbxassetid://10709799718",
+			["clock11"] = "rbxassetid://10709799818",
+			["clock12"] = "rbxassetid://10709799962",
+			["clock2"] = "rbxassetid://10709803876",
+			["clock3"] = "rbxassetid://10709803989",
+			["clock4"] = "rbxassetid://10709804164",
+			["clock5"] = "rbxassetid://10709804291",
+			["clock6"] = "rbxassetid://10709804435",
+			["clock7"] = "rbxassetid://10709804599",
+			["clock8"] = "rbxassetid://10709804784",
+			["clock9"] = "rbxassetid://10709804996",
+			["cloud"] = "rbxassetid://10709806740",
+			["cloudcog"] = "rbxassetid://10709805262",
+			["clouddrizzle"] = "rbxassetid://10709805371",
+			["cloudfog"] = "rbxassetid://10709805477",
+			["cloudhail"] = "rbxassetid://10709805596",
+			["cloudlightning"] = "rbxassetid://10709805727",
+			["cloudmoon"] = "rbxassetid://10709805942",
+			["cloudmoonrain"] = "rbxassetid://10709805838",
+			["cloudoff"] = "rbxassetid://10709806060",
+			["cloudrain"] = "rbxassetid://10709806277",
+			["cloudrainwind"] = "rbxassetid://10709806166",
+			["cloudsnow"] = "rbxassetid://10709806374",
+			["cloudsun"] = "rbxassetid://10709806631",
+			["cloudsunrain"] = "rbxassetid://10709806475",
+			["cloudy"] = "rbxassetid://10709806859",
+			["clover"] = "rbxassetid://10709806995",
+			["code"] = "rbxassetid://10709810463",
+			["code2"] = "rbxassetid://10709807111",
+			["codepen"] = "rbxassetid://10709810534",
+			["codesandbox"] = "rbxassetid://10709810676",
+			["coffee"] = "rbxassetid://10709810814",
+			["cog"] = "rbxassetid://10709810948",
+			["coins"] = "rbxassetid://10709811110",
+			["columns"] = "rbxassetid://10709811261",
+			["command"] = "rbxassetid://10709811365",
+			["compass"] = "rbxassetid://10709811445",
+			["component"] = "rbxassetid://10709811595",
+			["conciergebell"] = "rbxassetid://10709811706",
+			["connection"] = "rbxassetid://10747361219",
+			["contact"] = "rbxassetid://10709811834",
+			["contrast"] = "rbxassetid://10709811939",
+			["cookie"] = "rbxassetid://10709812067",
+			["copy"] = "rbxassetid://10709812159",
+			["copyleft"] = "rbxassetid://10709812251",
+			["copyright"] = "rbxassetid://10709812311",
+			["cornerdownleft"] = "rbxassetid://10709812396",
+			["cornerdownright"] = "rbxassetid://10709812485",
+			["cornerleftdown"] = "rbxassetid://10709812632",
+			["cornerleftup"] = "rbxassetid://10709812784",
+			["cornerrightdown"] = "rbxassetid://10709812939",
+			["cornerrightup"] = "rbxassetid://10709813094",
+			["cornerupleft"] = "rbxassetid://10709813185",
+			["cornerupright"] = "rbxassetid://10709813281",
+			["cpu"] = "rbxassetid://10709813383",
+			["croissant"] = "rbxassetid://10709818125",
+			["crop"] = "rbxassetid://10709818245",
+			["cross"] = "rbxassetid://10709818399",
+			["crosshair"] = "rbxassetid://10709818534",
+			["crown"] = "rbxassetid://10709818626",
+			["cupsoda"] = "rbxassetid://10709818763",
+			["curlybraces"] = "rbxassetid://10709818847",
+			["currency"] = "rbxassetid://10709818931",
+			["database"] = "rbxassetid://10709818996",
+			["delete"] = "rbxassetid://10709819059",
+			["diamond"] = "rbxassetid://10709819149",
+			["dice1"] = "rbxassetid://10709819266",
+			["dice2"] = "rbxassetid://10709819361",
+			["dice3"] = "rbxassetid://10709819508",
+			["dice4"] = "rbxassetid://10709819670",
+			["dice5"] = "rbxassetid://10709819801",
+			["dice6"] = "rbxassetid://10709819896",
+			["dices"] = "rbxassetid://10723343321",
+			["diff"] = "rbxassetid://10723343416",
+			["disc"] = "rbxassetid://10723343537",
+			["divide"] = "rbxassetid://10723343805",
+			["dividecircle"] = "rbxassetid://10723343636",
+			["dividesquare"] = "rbxassetid://10723343737",
+			["dollarsign"] = "rbxassetid://10723343958",
+			["download"] = "rbxassetid://10723344270",
+			["downloadcloud"] = "rbxassetid://10723344088",
+			["droplet"] = "rbxassetid://10723344432",
+			["droplets"] = "rbxassetid://10734883356",
+			["drumstick"] = "rbxassetid://10723344737",
+			["edit"] = "rbxassetid://10734883598",
+			["edit2"] = "rbxassetid://10723344885",
+			["edit3"] = "rbxassetid://10723345088",
+			["egg"] = "rbxassetid://10723345518",
+			["eggfried"] = "rbxassetid://10723345347",
+			["electricity"] = "rbxassetid://10723345749",
+			["electricityoff"] = "rbxassetid://10723345643",
+			["equal"] = "rbxassetid://10723345990",
+			["equalnot"] = "rbxassetid://10723345866",
+			["eraser"] = "rbxassetid://10723346158",
+			["euro"] = "rbxassetid://10723346372",
+			["expand"] = "rbxassetid://10723346553",
+			["externallink"] = "rbxassetid://10723346684",
+			["eye"] = "rbxassetid://10723346959",
+			["eyeoff"] = "rbxassetid://10723346871",
+			["factory"] = "rbxassetid://10723347051",
+			["fan"] = "rbxassetid://10723354359",
+			["fastforward"] = "rbxassetid://10723354521",
+			["feather"] = "rbxassetid://10723354671",
+			["figma"] = "rbxassetid://10723354801",
+			["file"] = "rbxassetid://10723374641",
+			["filearchive"] = "rbxassetid://10723354921",
+			["fileaudio"] = "rbxassetid://10723355148",
+			["fileaudio2"] = "rbxassetid://10723355026",
+			["fileaxis3d"] = "rbxassetid://10723355272",
+			["filebadge"] = "rbxassetid://10723355622",
+			["filebadge2"] = "rbxassetid://10723355451",
+			["filebarchart"] = "rbxassetid://10723355887",
+			["filebarchart2"] = "rbxassetid://10723355746",
+			["filebox"] = "rbxassetid://10723355989",
+			["filecheck"] = "rbxassetid://10723356210",
+			["filecheck2"] = "rbxassetid://10723356100",
+			["fileclock"] = "rbxassetid://10723356329",
+			["filecode"] = "rbxassetid://10723356507",
+			["filecog"] = "rbxassetid://10723356830",
+			["filecog2"] = "rbxassetid://10723356676",
+			["filediff"] = "rbxassetid://10723357039",
+			["filedigit"] = "rbxassetid://10723357151",
+			["filedown"] = "rbxassetid://10723357322",
+			["fileedit"] = "rbxassetid://10723357495",
+			["fileheart"] = "rbxassetid://10723357637",
+			["fileimage"] = "rbxassetid://10723357790",
+			["fileinput"] = "rbxassetid://10723357933",
+			["filejson"] = "rbxassetid://10723364435",
+			["filejson2"] = "rbxassetid://10723364361",
+			["filekey"] = "rbxassetid://10723364605",
+			["filekey2"] = "rbxassetid://10723364515",
+			["filelinechart"] = "rbxassetid://10723364725",
+			["filelock"] = "rbxassetid://10723364957",
+			["filelock2"] = "rbxassetid://10723364861",
+			["fileminus"] = "rbxassetid://10723365254",
+			["fileminus2"] = "rbxassetid://10723365086",
+			["fileoutput"] = "rbxassetid://10723365457",
+			["filepiechart"] = "rbxassetid://10723365598",
+			["fileplus"] = "rbxassetid://10723365877",
+			["fileplus2"] = "rbxassetid://10723365766",
+			["filequestion"] = "rbxassetid://10723365987",
+			["filescan"] = "rbxassetid://10723366167",
+			["filesearch"] = "rbxassetid://10723366550",
+			["filesearch2"] = "rbxassetid://10723366340",
+			["filesignature"] = "rbxassetid://10723366741",
+			["filespreadsheet"] = "rbxassetid://10723366962",
+			["filesymlink"] = "rbxassetid://10723367098",
+			["fileterminal"] = "rbxassetid://10723367244",
+			["filetext"] = "rbxassetid://10723367380",
+			["filetype"] = "rbxassetid://10723367606",
+			["filetype2"] = "rbxassetid://10723367509",
+			["fileup"] = "rbxassetid://10723367734",
+			["filevideo"] = "rbxassetid://10723373884",
+			["filevideo2"] = "rbxassetid://10723367834",
+			["filevolume"] = "rbxassetid://10723374172",
+			["filevolume2"] = "rbxassetid://10723374030",
+			["filewarning"] = "rbxassetid://10723374276",
+			["filex"] = "rbxassetid://10723374544",
+			["filex2"] = "rbxassetid://10723374378",
+			["files"] = "rbxassetid://10723374759",
+			["film"] = "rbxassetid://10723374981",
+			["filter"] = "rbxassetid://10723375128",
+			["fingerprint"] = "rbxassetid://10723375250",
+			["flag"] = "rbxassetid://10723375890",
+			["flagoff"] = "rbxassetid://10723375443",
+			["flagtriangleleft"] = "rbxassetid://10723375608",
+			["flagtriangleright"] = "rbxassetid://10723375727",
+			["flame"] = "rbxassetid://10723376114",
+			["flashlight"] = "rbxassetid://10723376471",
+			["flashlightoff"] = "rbxassetid://10723376365",
+			["flaskconical"] = "rbxassetid://10734883986",
+			["flaskround"] = "rbxassetid://10723376614",
+			["fliphorizontal"] = "rbxassetid://10723376884",
+			["fliphorizontal2"] = "rbxassetid://10723376745",
+			["flipvertical"] = "rbxassetid://10723377138",
+			["flipvertical2"] = "rbxassetid://10723377026",
+			["flower"] = "rbxassetid://10747830374",
+			["flower2"] = "rbxassetid://10723377305",
+			["focus"] = "rbxassetid://10723377537",
+			["folder"] = "rbxassetid://10723387563",
+			["folderarchive"] = "rbxassetid://10723384478",
+			["foldercheck"] = "rbxassetid://10723384605",
+			["folderclock"] = "rbxassetid://10723384731",
+			["folderclosed"] = "rbxassetid://10723384893",
+			["foldercog"] = "rbxassetid://10723385213",
+			["foldercog2"] = "rbxassetid://10723385036",
+			["folderdown"] = "rbxassetid://10723385338",
+			["folderedit"] = "rbxassetid://10723385445",
+			["folderheart"] = "rbxassetid://10723385545",
+			["folderinput"] = "rbxassetid://10723385721",
+			["folderkey"] = "rbxassetid://10723385848",
+			["folderlock"] = "rbxassetid://10723386005",
+			["folderminus"] = "rbxassetid://10723386127",
+			["folderopen"] = "rbxassetid://10723386277",
+			["folderoutput"] = "rbxassetid://10723386386",
+			["folderplus"] = "rbxassetid://10723386531",
+			["foldersearch"] = "rbxassetid://10723386787",
+			["foldersearch2"] = "rbxassetid://10723386674",
+			["foldersymlink"] = "rbxassetid://10723386930",
+			["foldertree"] = "rbxassetid://10723387085",
+			["folderup"] = "rbxassetid://10723387265",
+			["folderx"] = "rbxassetid://10723387448",
+			["folders"] = "rbxassetid://10723387721",
+			["forminput"] = "rbxassetid://10723387841",
+			["forward"] = "rbxassetid://10723388016",
+			["frame"] = "rbxassetid://10723394389",
+			["framer"] = "rbxassetid://10723394565",
+			["frown"] = "rbxassetid://10723394681",
+			["fuel"] = "rbxassetid://10723394846",
+			["functionsquare"] = "rbxassetid://10723395041",
+			["gamepad"] = "rbxassetid://10723395457",
+			["gamepad2"] = "rbxassetid://10723395215",
+			["gauge"] = "rbxassetid://10723395708",
+			["gavel"] = "rbxassetid://10723395896",
+			["gem"] = "rbxassetid://10723396000",
+			["ghost"] = "rbxassetid://10723396107",
+			["gift"] = "rbxassetid://10723396402",
+			["giftcard"] = "rbxassetid://10723396225",
+			["gitbranch"] = "rbxassetid://10723396676",
+			["gitbranchplus"] = "rbxassetid://10723396542",
+			["gitcommit"] = "rbxassetid://10723396812",
+			["gitcompare"] = "rbxassetid://10723396954",
+			["gitfork"] = "rbxassetid://10723397049",
+			["gitmerge"] = "rbxassetid://10723397165",
+			["gitpullrequest"] = "rbxassetid://10723397431",
+			["gitpullrequestclosed"] = "rbxassetid://10723397268",
+			["gitpullrequestdraft"] = "rbxassetid://10734884302",
+			["glass"] = "rbxassetid://10723397788",
+			["glass2"] = "rbxassetid://10723397529",
+			["glasswater"] = "rbxassetid://10723397678",
+			["glasses"] = "rbxassetid://10723397895",
+			["globe"] = "rbxassetid://10723404337",
+			["globe2"] = "rbxassetid://10723398002",
+			["grab"] = "rbxassetid://10723404472",
+			["graduationcap"] = "rbxassetid://10723404691",
+			["grape"] = "rbxassetid://10723404822",
+			["grid"] = "rbxassetid://10723404936",
+			["griphorizontal"] = "rbxassetid://10723405089",
+			["gripvertical"] = "rbxassetid://10723405236",
+			["hammer"] = "rbxassetid://10723405360",
+			["hand"] = "rbxassetid://10723405649",
+			["handmetal"] = "rbxassetid://10723405508",
+			["harddrive"] = "rbxassetid://10723405749",
+			["hardhat"] = "rbxassetid://10723405859",
+			["hash"] = "rbxassetid://10723405975",
+			["haze"] = "rbxassetid://10723406078",
+			["headphones"] = "rbxassetid://10723406165",
+			["heart"] = "rbxassetid://10723406885",
+			["heartcrack"] = "rbxassetid://10723406299",
+			["hearthandshake"] = "rbxassetid://10723406480",
+			["heartoff"] = "rbxassetid://10723406662",
+			["heartpulse"] = "rbxassetid://10723406795",
+			["helpcircle"] = "rbxassetid://10723406988",
+			["hexagon"] = "rbxassetid://10723407092",
+			["highlighter"] = "rbxassetid://10723407192",
+			["history"] = "rbxassetid://10723407335",
+			["home"] = "rbxassetid://10723407389",
+			["hourglass"] = "rbxassetid://10723407498",
+			["icecream"] = "rbxassetid://10723414308",
+			["image"] = "rbxassetid://10723415040",
+			["imageminus"] = "rbxassetid://10723414487",
+			["imageoff"] = "rbxassetid://10723414677",
+			["imageplus"] = "rbxassetid://10723414827",
+			["import"] = "rbxassetid://10723415205",
+			["inbox"] = "rbxassetid://10723415335",
+			["indent"] = "rbxassetid://10723415494",
+			["indianrupee"] = "rbxassetid://10723415642",
+			["infinity"] = "rbxassetid://10723415766",
+			["info"] = "rbxassetid://10723415903",
+			["inspect"] = "rbxassetid://10723416057",
+			["italic"] = "rbxassetid://10723416195",
+			["japaneseyen"] = "rbxassetid://10723416363",
+			["joystick"] = "rbxassetid://10723416527",
+			["key"] = "rbxassetid://10723416652",
+			["keyboard"] = "rbxassetid://10723416765",
+			["lamp"] = "rbxassetid://10723417513",
+			["lampceiling"] = "rbxassetid://10723416922",
+			["lampdesk"] = "rbxassetid://10723417016",
+			["lampfloor"] = "rbxassetid://10723417131",
+			["lampwalldown"] = "rbxassetid://10723417240",
+			["lampwallup"] = "rbxassetid://10723417356",
+			["landmark"] = "rbxassetid://10723417608",
+			["languages"] = "rbxassetid://10723417703",
+			["laptop"] = "rbxassetid://10723423881",
+			["laptop2"] = "rbxassetid://10723417797",
+			["lasso"] = "rbxassetid://10723424235",
+			["lassoselect"] = "rbxassetid://10723424058",
+			["laugh"] = "rbxassetid://10723424372",
+			["layers"] = "rbxassetid://10723424505",
+			["layout"] = "rbxassetid://10723425376",
+			["layoutdashboard"] = "rbxassetid://10723424646",
+			["layoutgrid"] = "rbxassetid://10723424838",
+			["layoutlist"] = "rbxassetid://10723424963",
+			["layouttemplate"] = "rbxassetid://10723425187",
+			["leaf"] = "rbxassetid://10723425539",
+			["library"] = "rbxassetid://10723425615",
+			["lifebuoy"] = "rbxassetid://10723425685",
+			["lightbulb"] = "rbxassetid://10723425852",
+			["lightbulboff"] = "rbxassetid://10723425762",
+			["linechart"] = "rbxassetid://10723426393",
+			["link"] = "rbxassetid://10723426722",
+			["link2"] = "rbxassetid://10723426595",
+			["link2off"] = "rbxassetid://10723426513",
+			["list"] = "rbxassetid://10723433811",
+			["listchecks"] = "rbxassetid://10734884548",
+			["listend"] = "rbxassetid://10723426886",
+			["listminus"] = "rbxassetid://10723426986",
+			["listmusic"] = "rbxassetid://10723427081",
+			["listordered"] = "rbxassetid://10723427199",
+			["listplus"] = "rbxassetid://10723427334",
+			["liststart"] = "rbxassetid://10723427494",
+			["listvideo"] = "rbxassetid://10723427619",
+			["listx"] = "rbxassetid://10723433655",
+			["loader"] = "rbxassetid://10723434070",
+			["loader2"] = "rbxassetid://10723433935",
+			["locate"] = "rbxassetid://10723434557",
+			["locatefixed"] = "rbxassetid://10723434236",
+			["locateoff"] = "rbxassetid://10723434379",
+			["lock"] = "rbxassetid://10723434711",
+			["login"] = "rbxassetid://10723434830",
+			["logout"] = "rbxassetid://10723434906",
+			["luggage"] = "rbxassetid://10723434993",
+			["magnet"] = "rbxassetid://10723435069",
+			["mail"] = "rbxassetid://10734885430",
+			["mailcheck"] = "rbxassetid://10723435182",
+			["mailminus"] = "rbxassetid://10723435261",
+			["mailopen"] = "rbxassetid://10723435342",
+			["mailplus"] = "rbxassetid://10723435443",
+			["mailquestion"] = "rbxassetid://10723435515",
+			["mailsearch"] = "rbxassetid://10734884739",
+			["mailwarning"] = "rbxassetid://10734885015",
+			["mailx"] = "rbxassetid://10734885247",
+			["mails"] = "rbxassetid://10734885614",
+			["map"] = "rbxassetid://10734886202",
+			["mappin"] = "rbxassetid://10734886004",
+			["mappinoff"] = "rbxassetid://10734885803",
+			["maximize"] = "rbxassetid://10734886735",
+			["maximize2"] = "rbxassetid://10734886496",
+			["medal"] = "rbxassetid://10734887072",
+			["megaphone"] = "rbxassetid://10734887454",
+			["megaphoneoff"] = "rbxassetid://10734887311",
+			["meh"] = "rbxassetid://10734887603",
+			["menu"] = "rbxassetid://10734887784",
+			["messagecircle"] = "rbxassetid://10734888000",
+			["messagesquare"] = "rbxassetid://10734888228",
+			["mic"] = "rbxassetid://10734888864",
+			["mic2"] = "rbxassetid://10734888430",
+			["micoff"] = "rbxassetid://10734888646",
+			["microscope"] = "rbxassetid://10734889106",
+			["microwave"] = "rbxassetid://10734895076",
+			["milestone"] = "rbxassetid://10734895310",
+			["minimize"] = "rbxassetid://10734895698",
+			["minimize2"] = "rbxassetid://10734895530",
+			["minus"] = "rbxassetid://10734896206",
+			["minuscircle"] = "rbxassetid://10734895856",
+			["minussquare"] = "rbxassetid://10734896029",
+			["monitor"] = "rbxassetid://10734896881",
+			["monitoroff"] = "rbxassetid://10734896360",
+			["monitorspeaker"] = "rbxassetid://10734896512",
+			["moon"] = "rbxassetid://10734897102",
+			["morehorizontal"] = "rbxassetid://10734897250",
+			["morevertical"] = "rbxassetid://10734897387",
+			["mountain"] = "rbxassetid://10734897956",
+			["mountainsnow"] = "rbxassetid://10734897665",
+			["mouse"] = "rbxassetid://10734898592",
+			["mousepointer"] = "rbxassetid://10734898476",
+			["mousepointer2"] = "rbxassetid://10734898194",
+			["mousepointerclick"] = "rbxassetid://10734898355",
+			["move"] = "rbxassetid://10734900011",
+			["move3d"] = "rbxassetid://10734898756",
+			["movediagonal"] = "rbxassetid://10734899164",
+			["movediagonal2"] = "rbxassetid://10734898934",
+			["movehorizontal"] = "rbxassetid://10734899414",
+			["movevertical"] = "rbxassetid://10734899821",
+			["music"] = "rbxassetid://10734905958",
+			["music2"] = "rbxassetid://10734900215",
+			["music3"] = "rbxassetid://10734905665",
+			["music4"] = "rbxassetid://10734905823",
+			["navigation"] = "rbxassetid://10734906744",
+			["navigation2"] = "rbxassetid://10734906332",
+			["navigation2off"] = "rbxassetid://10734906144",
+			["navigationoff"] = "rbxassetid://10734906580",
+			["network"] = "rbxassetid://10734906975",
+			["newspaper"] = "rbxassetid://10734907168",
+			["octagon"] = "rbxassetid://10734907361",
+			["option"] = "rbxassetid://10734907649",
+			["outdent"] = "rbxassetid://10734907933",
+			["package"] = "rbxassetid://10734909540",
+			["package2"] = "rbxassetid://10734908151",
+			["packagecheck"] = "rbxassetid://10734908384",
+			["packageminus"] = "rbxassetid://10734908626",
+			["packageopen"] = "rbxassetid://10734908793",
+			["packageplus"] = "rbxassetid://10734909016",
+			["packagesearch"] = "rbxassetid://10734909196",
+			["packagex"] = "rbxassetid://10734909375",
+			["paintbucket"] = "rbxassetid://10734909847",
+			["paintbrush"] = "rbxassetid://10734910187",
+			["paintbrush2"] = "rbxassetid://10734910030",
+			["palette"] = "rbxassetid://10734910430",
+			["palmtree"] = "rbxassetid://10734910680",
+			["paperclip"] = "rbxassetid://10734910927",
+			["partypopper"] = "rbxassetid://10734918735",
+			["pause"] = "rbxassetid://10734919336",
+			["pausecircle"] = "rbxassetid://10735024209",
+			["pauseoctagon"] = "rbxassetid://10734919143",
+			["pentool"] = "rbxassetid://10734919503",
+			["pencil"] = "rbxassetid://10734919691",
+			["percent"] = "rbxassetid://10734919919",
+			["personstanding"] = "rbxassetid://10734920149",
+			["phone"] = "rbxassetid://10734921524",
+			["phonecall"] = "rbxassetid://10734920305",
+			["phoneforwarded"] = "rbxassetid://10734920508",
+			["phoneincoming"] = "rbxassetid://10734920694",
+			["phonemissed"] = "rbxassetid://10734920845",
+			["phoneoff"] = "rbxassetid://10734921077",
+			["phoneoutgoing"] = "rbxassetid://10734921288",
+			["piechart"] = "rbxassetid://10734921727",
+			["piggybank"] = "rbxassetid://10734921935",
+			["pin"] = "rbxassetid://10734922324",
+			["pinoff"] = "rbxassetid://10734922180",
+			["pipette"] = "rbxassetid://10734922497",
+			["pizza"] = "rbxassetid://10734922774",
+			["plane"] = "rbxassetid://10734922971",
+			["play"] = "rbxassetid://10734923549",
+			["playcircle"] = "rbxassetid://10734923214",
+			["plus"] = "rbxassetid://10734924532",
+			["pluscircle"] = "rbxassetid://10734923868",
+			["plussquare"] = "rbxassetid://10734924219",
+			["podcast"] = "rbxassetid://10734929553",
+			["pointer"] = "rbxassetid://10734929723",
+			["poundsterling"] = "rbxassetid://10734929981",
+			["power"] = "rbxassetid://10734930466",
+			["poweroff"] = "rbxassetid://10734930257",
+			["printer"] = "rbxassetid://10734930632",
+			["puzzle"] = "rbxassetid://10734930886",
+			["quote"] = "rbxassetid://10734931234",
+			["radio"] = "rbxassetid://10734931596",
+			["radioreceiver"] = "rbxassetid://10734931402",
+			["rectanglehorizontal"] = "rbxassetid://10734931777",
+			["rectanglevertical"] = "rbxassetid://10734932081",
+			["recycle"] = "rbxassetid://10734932295",
+			["redo"] = "rbxassetid://10734932822",
+			["redo2"] = "rbxassetid://10734932586",
+			["refreshccw"] = "rbxassetid://10734933056",
+			["refreshcw"] = "rbxassetid://10734933222",
+			["refrigerator"] = "rbxassetid://10734933465",
+			["regex"] = "rbxassetid://10734933655",
+			["repeat"] = "rbxassetid://10734933966",
+			["repeat1"] = "rbxassetid://10734933826",
+			["reply"] = "rbxassetid://10734934252",
+			["replyall"] = "rbxassetid://10734934132",
+			["rewind"] = "rbxassetid://10734934347",
+			["rocket"] = "rbxassetid://10734934585",
+			["rockingchair"] = "rbxassetid://10734939942",
+			["rotate3d"] = "rbxassetid://10734940107",
+			["rotateccw"] = "rbxassetid://10734940376",
+			["rotatecw"] = "rbxassetid://10734940654",
+			["rss"] = "rbxassetid://10734940825",
+			["ruler"] = "rbxassetid://10734941018",
+			["russianruble"] = "rbxassetid://10734941199",
+			["sailboat"] = "rbxassetid://10734941354",
+			["save"] = "rbxassetid://10734941499",
+			["scale"] = "rbxassetid://10734941912",
+			["scale3d"] = "rbxassetid://10734941739",
+			["scaling"] = "rbxassetid://10734942072",
+			["scan"] = "rbxassetid://10734942565",
+			["scanface"] = "rbxassetid://10734942198",
+			["scanline"] = "rbxassetid://10734942351",
+			["scissors"] = "rbxassetid://10734942778",
+			["screenshare"] = "rbxassetid://10734943193",
+			["screenshareoff"] = "rbxassetid://10734942967",
+			["scroll"] = "rbxassetid://10734943448",
+			["search"] = "rbxassetid://10734943674",
+			["send"] = "rbxassetid://10734943902",
+			["separatorhorizontal"] = "rbxassetid://10734944115",
+			["separatorvertical"] = "rbxassetid://10734944326",
+			["server"] = "rbxassetid://10734949856",
+			["servercog"] = "rbxassetid://10734944444",
+			["servercrash"] = "rbxassetid://10734944554",
+			["serveroff"] = "rbxassetid://10734944668",
+			["settings"] = "rbxassetid://10734950309",
+			["settings2"] = "rbxassetid://10734950020",
+			["share"] = "rbxassetid://10734950813",
+			["share2"] = "rbxassetid://10734950553",
+			["sheet"] = "rbxassetid://10734951038",
+			["shield"] = "rbxassetid://10734951847",
+			["shieldalert"] = "rbxassetid://10734951173",
+			["shieldcheck"] = "rbxassetid://10734951367",
+			["shieldclose"] = "rbxassetid://10734951535",
+			["shieldoff"] = "rbxassetid://10734951684",
+			["shirt"] = "rbxassetid://10734952036",
+			["shoppingbag"] = "rbxassetid://10734952273",
+			["shoppingcart"] = "rbxassetid://10734952479",
+			["shovel"] = "rbxassetid://10734952773",
+			["showerhead"] = "rbxassetid://10734952942",
+			["shrink"] = "rbxassetid://10734953073",
+			["shrub"] = "rbxassetid://10734953241",
+			["shuffle"] = "rbxassetid://10734953451",
+			["sidebar"] = "rbxassetid://10734954301",
+			["sidebarclose"] = "rbxassetid://10734953715",
+			["sidebaropen"] = "rbxassetid://10734954000",
+			["sigma"] = "rbxassetid://10734954538",
+			["signal"] = "rbxassetid://10734961133",
+			["signalhigh"] = "rbxassetid://10734954807",
+			["signallow"] = "rbxassetid://10734955080",
+			["signalmedium"] = "rbxassetid://10734955336",
+			["signalzero"] = "rbxassetid://10734960878",
+			["siren"] = "rbxassetid://10734961284",
+			["skipback"] = "rbxassetid://10734961526",
+			["skipforward"] = "rbxassetid://10734961809",
+			["skull"] = "rbxassetid://10734962068",
+			["slack"] = "rbxassetid://10734962339",
+			["slash"] = "rbxassetid://10734962600",
+			["slice"] = "rbxassetid://10734963024",
+			["sliders"] = "rbxassetid://10734963400",
+			["slidershorizontal"] = "rbxassetid://10734963191",
+			["smartphone"] = "rbxassetid://10734963940",
+			["smartphonecharging"] = "rbxassetid://10734963671",
+			["smile"] = "rbxassetid://10734964441",
+			["smileplus"] = "rbxassetid://10734964188",
+			["snowflake"] = "rbxassetid://10734964600",
+			["sofa"] = "rbxassetid://10734964852",
+			["sortasc"] = "rbxassetid://10734965115",
+			["sortdesc"] = "rbxassetid://10734965287",
+			["speaker"] = "rbxassetid://10734965419",
+			["sprout"] = "rbxassetid://10734965572",
+			["square"] = "rbxassetid://10734965702",
+			["star"] = "rbxassetid://10734966248",
+			["starhalf"] = "rbxassetid://10734965897",
+			["staroff"] = "rbxassetid://10734966097",
+			["stethoscope"] = "rbxassetid://10734966384",
+			["sticker"] = "rbxassetid://10734972234",
+			["stickynote"] = "rbxassetid://10734972463",
+			["stopcircle"] = "rbxassetid://10734972621",
+			["stretchhorizontal"] = "rbxassetid://10734972862",
+			["stretchvertical"] = "rbxassetid://10734973130",
+			["strikethrough"] = "rbxassetid://10734973290",
+			["subscript"] = "rbxassetid://10734973457",
+			["sun"] = "rbxassetid://10734974297",
+			["sundim"] = "rbxassetid://10734973645",
+			["sunmedium"] = "rbxassetid://10734973778",
+			["sunmoon"] = "rbxassetid://10734973999",
+			["sunsnow"] = "rbxassetid://10734974130",
+			["sunrise"] = "rbxassetid://10734974522",
+			["sunset"] = "rbxassetid://10734974689",
+			["superscript"] = "rbxassetid://10734974850",
+			["swissfranc"] = "rbxassetid://10734975024",
+			["switchcamera"] = "rbxassetid://10734975214",
+			["sword"] = "rbxassetid://10734975486",
+			["swords"] = "rbxassetid://10734975692",
+			["syringe"] = "rbxassetid://10734975932",
+			["table"] = "rbxassetid://10734976230",
+			["table2"] = "rbxassetid://10734976097",
+			["tablet"] = "rbxassetid://10734976394",
+			["tag"] = "rbxassetid://10734976528",
+			["tags"] = "rbxassetid://10734976739",
+			["target"] = "rbxassetid://10734977012",
+			["tent"] = "rbxassetid://10734981750",
+			["terminal"] = "rbxassetid://10734982144",
+			["terminalsquare"] = "rbxassetid://10734981995",
+			["textcursor"] = "rbxassetid://10734982395",
+			["textcursorinput"] = "rbxassetid://10734982297",
+			["thermometer"] = "rbxassetid://10734983134",
+			["thermometersnowflake"] = "rbxassetid://10734982571",
+			["thermometersun"] = "rbxassetid://10734982771",
+			["thumbsdown"] = "rbxassetid://10734983359",
+			["thumbsup"] = "rbxassetid://10734983629",
+			["ticket"] = "rbxassetid://10734983868",
+			["timer"] = "rbxassetid://10734984606",
+			["timeroff"] = "rbxassetid://10734984138",
+			["timerreset"] = "rbxassetid://10734984355",
+			["toggleleft"] = "rbxassetid://10734984834",
+			["toggleright"] = "rbxassetid://10734985040",
+			["tornado"] = "rbxassetid://10734985247",
+			["toybrick"] = "rbxassetid://10747361919",
+			["train"] = "rbxassetid://10747362105",
+			["trash"] = "rbxassetid://10747362393",
+			["trash2"] = "rbxassetid://10747362241",
+			["treedeciduous"] = "rbxassetid://10747362534",
+			["treepine"] = "rbxassetid://10747362748",
+			["trees"] = "rbxassetid://10747363016",
+			["trendingdown"] = "rbxassetid://10747363205",
+			["trendingup"] = "rbxassetid://10747363465",
+			["triangle"] = "rbxassetid://10747363621",
+			["trophy"] = "rbxassetid://10747363809",
+			["truck"] = "rbxassetid://10747364031",
+			["tv"] = "rbxassetid://10747364593",
+			["tv2"] = "rbxassetid://10747364302",
+			["type"] = "rbxassetid://10747364761",
+			["umbrella"] = "rbxassetid://10747364971",
+			["underline"] = "rbxassetid://10747365191",
+			["undo"] = "rbxassetid://10747365484",
+			["undo2"] = "rbxassetid://10747365359",
+			["unlink"] = "rbxassetid://10747365771",
+			["unlink2"] = "rbxassetid://10747397871",
+			["unlock"] = "rbxassetid://10747366027",
+			["upload"] = "rbxassetid://10747366434",
+			["uploadcloud"] = "rbxassetid://10747366266",
+			["usb"] = "rbxassetid://10747366606",
+			["user"] = "rbxassetid://10747373176",
+			["usercheck"] = "rbxassetid://10747371901",
+			["usercog"] = "rbxassetid://10747372167",
+			["userminus"] = "rbxassetid://10747372346",
+			["userplus"] = "rbxassetid://10747372702",
+			["userx"] = "rbxassetid://10747372992",
+			["users"] = "rbxassetid://10747373426",
+			["utensils"] = "rbxassetid://10747373821",
+			["utensilscrossed"] = "rbxassetid://10747373629",
+			["venetianmask"] = "rbxassetid://10747374003",
+			["verified"] = "rbxassetid://10747374131",
+			["vibrate"] = "rbxassetid://10747374489",
+			["vibrateoff"] = "rbxassetid://10747374269",
+			["video"] = "rbxassetid://10747374938",
+			["videooff"] = "rbxassetid://10747374721",
+			["view"] = "rbxassetid://10747375132",
+			["voicemail"] = "rbxassetid://10747375281",
+			["volume"] = "rbxassetid://10747376008",
+			["volume1"] = "rbxassetid://10747375450",
+			["volume2"] = "rbxassetid://10747375679",
+			["volumex"] = "rbxassetid://10747375880",
+			["wallet"] = "rbxassetid://10747376205",
+			["wand"] = "rbxassetid://10747376565",
+			["wand2"] = "rbxassetid://10747376349",
+			["watch"] = "rbxassetid://10747376722",
+			["waves"] = "rbxassetid://10747376931",
+			["webcam"] = "rbxassetid://10747381992",
+			["wifi"] = "rbxassetid://10747382504",
+			["wifioff"] = "rbxassetid://10747382268",
+			["wind"] = "rbxassetid://10747382750",
+			["wraptext"] = "rbxassetid://10747383065",
+			["wrench"] = "rbxassetid://10747383470",
+			["x"] = "rbxassetid://10747384394",
+			["xcircle"] = "rbxassetid://10747383819",
+			["xoctagon"] = "rbxassetid://10747384037",
+			["xsquare"] = "rbxassetid://10747384217",
+			["zoomin"] = "rbxassetid://10747384552",
+			["zoomout"] = "rbxassetid://10747384679"
+		}
+	end)()
 }
 
-local CameraForScale = workspace.CurrentCamera
-local ViewportSize = CameraForScale and CameraForScale.ViewportSize or Vector2.new(1366, 768)
--- Mantem o painel dentro da tela, sem multiplicar a janela por escalas gigantes.
--- Escala responsiva para a janela maior: prioriza caber na tela sem cortar o painel.
-local UIScale = math.clamp(math.min(ViewportSize.X / 1600, ViewportSize.Y / 920), 0.62, 1.0)
+local ViewportSize = workspace.CurrentCamera.ViewportSize
+local UIScale = ViewportSize.Y / 450
 
-local Settings = lolalib.Settings
-local Flags = lolalib.Flags
+local Settings = MyLibrary.Settings
+local Flags = MyLibrary.Flags
 
 local SetProps, SetChildren, InsertTheme, Create do
 	InsertTheme = function(Instance, Type)
-		table.insert(lolalib.Instances, {
+		table.insert(MyLibrary.Instances, {
 			Instance = Instance,
 			Type = Type
 		})
@@ -123,19 +922,14 @@ local SetProps, SetChildren, InsertTheme, Create do
 			local decode = HttpService:JSONDecode(readfile(file))
 			
 			if type(decode) == "table" then
-				if rawget(decode, "UISize") then lolalib.Save["UISize"] = decode["UISize"] end
-				if rawget(decode, "TabSize") then lolalib.Save["TabSize"] = decode["TabSize"] end
-				if rawget(decode, "Theme") and VerifyTheme(decode["Theme"]) then lolalib.Save["Theme"] = decode["Theme"] end
+				if rawget(decode, "UISize") then MyLibrary.Save["UISize"] = decode["UISize"] end
+				if rawget(decode, "TabSize") then MyLibrary.Save["TabSize"] = decode["TabSize"] end
+				if rawget(decode, "Theme") and VerifyTheme(decode["Theme"]) then MyLibrary.Save["Theme"] = decode["Theme"] end
 			end
 		end
 	end
 	
-	pcall(Save, "Lola Hub.json")
-	-- Migra o tamanho antigo padrao para a nova arte mais larga.
-	-- Tamanhos personalizados do usuario continuam preservados.
-	if type(lolalib.Save.UISize) == "table" and ((lolalib.Save.UISize[1] == 1440 and lolalib.Save.UISize[2] == 786) or (lolalib.Save.UISize[1] == 1560 and lolalib.Save.UISize[2] == 790)) then
-		lolalib.Save.UISize = {1560, 878}
-	end
+	pcall(Save, "redz library V5.json")
 end
 
 local Funcs = {} do
@@ -147,16 +941,9 @@ local Funcs = {} do
 	end
 	
 	function Funcs:FireCallback(tab, ...)
-		local callbackArgs = table.pack(...)
 		for _,v in ipairs(tab) do
 			if type(v) == "function" then
-				local callback = v
-				task.spawn(function()
-					local ok, err = pcall(callback, table.unpack(callbackArgs, 1, callbackArgs.n))
-					if not ok then
-						warn("[Lola Hub] Erro em um botao/controle: " .. tostring(err))
-					end
-				end)
+				task.spawn(v, ...)
 			end
 		end
 	end
@@ -165,11 +952,11 @@ local Funcs = {} do
 		Obj.Visible = Bool ~= nil and Bool or Obj.Visible
 	end
 	
-	function Funcs:ToggleParent(Obj, Bool, Parent)
+	function Funcs:ToggleParent(Obj, Parent)
 		if Bool ~= nil then
-			Obj.Parent = Bool and Parent or nil
+			Obj.Parent = Bool
 		else
-			Obj.Parent = not Obj.Parent and Parent or nil
+			Obj.Parent = not Obj.Parent and Parent
 		end
 	end
 	
@@ -202,7 +989,7 @@ local Funcs = {} do
 	end
 end
 
-local Connections, Connection = {}, lolalib.Connection do
+local Connections, Connection = {}, MyLibrary.Connection do
 	local function NewConnectionList(List)
 		if type(List) ~= "table" then return end
 		
@@ -268,8 +1055,6 @@ local GetFlag, SetFlag, CheckFlag do
 			db=true;task.wait(0.1);db=false
 			
 			local Success, Encoded = pcall(function()
-				-- local _Flags = {}
-				-- for _,Flag in pairs(Flags) do _Flags[_] = Flag.Value end
 				return HttpService:JSONEncode(Flags)
 			end)
 			
@@ -283,13 +1068,8 @@ local GetFlag, SetFlag, CheckFlag do
 	end)
 end
 
-local PreviousGui = CoreGui:FindFirstChild("Lola Hub")
-if PreviousGui then PreviousGui:Destroy() end
-
 local ScreenGui = Create("ScreenGui", CoreGui, {
-	Name = "Lola Hub",
-	ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-	ResetOnSpawn = false
+	Name = "redz Library V5",
 }, {
 	Create("UIScale", {
 		Scale = UIScale,
@@ -297,80 +1077,9 @@ local ScreenGui = Create("ScreenGui", CoreGui, {
 	})
 })
 
--- Abertura cinematográfica curta: camada visual, sem bloquear a criação dos módulos.
-do
-	local Splash = Create("Frame", ScreenGui, {
-		Name = "LolaIntro",
-		Size = UDim2.fromScale(1, 1),
-		BackgroundColor3 = Color3.fromRGB(7, 8, 10),
-		BackgroundTransparency = 0,
-		BorderSizePixel = 0,
-		ZIndex = 100
-	})
-	local SplashGradient = Create("UIGradient", Splash, {
-		Rotation = 35,
-		Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, Color3.fromRGB(7, 8, 10)),
-			ColorSequenceKeypoint.new(0.55, Color3.fromRGB(28, 27, 24)),
-			ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 11, 13))
-		})
-	})
-	local Brand = Create("TextLabel", Splash, {
-		Name = "Brand",
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.44),
-		Size = UDim2.fromOffset(420, 64),
-		BackgroundTransparency = 1,
-		Text = "LOLA  BLACK LABEL",
-		Font = Enum.Font.GothamBlack,
-		TextSize = 34,
-		TextColor3 = Color3.fromRGB(238, 218, 177),
-		TextTransparency = 1,
-		ZIndex = 101
-	})
-	local Sub = Create("TextLabel", Splash, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.53),
-		Size = UDim2.fromOffset(420, 24),
-		BackgroundTransparency = 1,
-		Text = "PRIVATE ACCESS  /  PREMIUM CONTROL SUITE",
-		Font = Enum.Font.GothamMedium,
-		TextSize = 11,
-		TextColor3 = Color3.fromRGB(164, 157, 143),
-		TextTransparency = 1,
-		ZIndex = 101
-	})
-	local Track = Create("Frame", Splash, {
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.61),
-		Size = UDim2.fromOffset(220, 3),
-		BackgroundColor3 = Color3.fromRGB(49, 47, 42),
-		BorderSizePixel = 0,
-		ZIndex = 101
-	})
-	local Fill = Create("Frame", Track, {
-		Size = UDim2.fromScale(0, 1),
-		BackgroundColor3 = Color3.fromRGB(211, 184, 128),
-		BorderSizePixel = 0,
-		ZIndex = 102
-	})
-	TweenService:Create(Brand, TweenInfo.new(0.55, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {TextTransparency = 0}):Play()
-	TweenService:Create(Sub, TweenInfo.new(0.65, Enum.EasingStyle.Quint, Enum.EasingDirection.Out, 0, false, 0.12), {TextTransparency = 0.12}):Play()
-	TweenService:Create(Fill, TweenInfo.new(1.05, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {Size = UDim2.fromScale(1, 1)}):Play()
-	task.delay(1.45, function()
-		if Splash and Splash.Parent then
-			TweenService:Create(Splash, TweenInfo.new(0.35, Enum.EasingStyle.Quint), {BackgroundTransparency = 1}):Play()
-			for _, item in ipairs(Splash:GetDescendants()) do
-				if item:IsA("TextLabel") then
-					TweenService:Create(item, TweenInfo.new(0.25), {TextTransparency = 1}):Play()
-				elseif item:IsA("Frame") then
-					TweenService:Create(item, TweenInfo.new(0.25), {BackgroundTransparency = 1}):Play()
-				end
-			end
-			task.wait(0.38)
-			if Splash then Splash:Destroy() end
-		end
-	end)
+local ScreenFind = CoreGui:FindFirstChild(ScreenGui.Name)
+if ScreenFind and ScreenFind ~= ScreenGui then
+	ScreenFind:Destroy()
 end
 
 local function GetStr(val)
@@ -418,7 +1127,6 @@ local function MakeDrag(Instance)
 		local function Update(Input)
 			local delta = Input.Position - DragStart
 			local Position = UDim2.new(StartPos.X.Scale, StartPos.X.Offset + delta.X / UIScale, StartPos.Y.Scale, StartPos.Y.Offset + delta.Y / UIScale)
-			-- Instance.Position = Position
 			CreateTween({Instance, "Position", Position, 0.35})
 		end
 		
@@ -444,7 +1152,7 @@ local function MakeDrag(Instance)
 end
 
 local function VerifyTheme(Theme)
-	for name,_ in pairs(lolalib.Themes) do
+	for name,_ in pairs(MyLibrary.Themes) do
 		if name == Theme then
 			return true
 		end
@@ -458,21 +1166,21 @@ local function SaveJson(FileName, save)
 	end
 end
 
-local Theme = lolalib.Themes[lolalib.Save.Theme]
+local Theme = MyLibrary.Themes[MyLibrary.Save.Theme]
 
 local function AddEle(Name, Func)
-	lolalib.Elements[Name] = Func
+	MyLibrary.Elements[Name] = Func
 end
 
 local function Make(Ele, Instance, props, ...)
-	local Element = lolalib.Elements[Ele](Instance, props, ...)
+	local Element = MyLibrary.Elements[Ele](Instance, props, ...)
 	return Element
 end
 
 AddEle("Corner", function(parent, CornerRadius)
-	local New = Create("UICorner", parent, {
+	local New = SetProps(Create("UICorner", parent, {
 		CornerRadius = CornerRadius or UDim.new(0, 7)
-	})
+	}), props)
 	return New
 end)
 
@@ -517,7 +1225,7 @@ end)
 
 local function ButtonFrame(Instance, Title, Description, HolderSize)
 	local TitleL = InsertTheme(Create("TextLabel", {
-		Font = Enum.Font.GothamMedium,
+		Font = Enum.Font.FredokaOne, 
 		TextColor3 = Theme["Color Text"],
 		Size = UDim2.new(1, -20),
 		AutomaticSize = "Y",
@@ -546,7 +1254,7 @@ local function ButtonFrame(Instance, Title, Description, HolderSize)
 	}), "DarkText")
 
 	local Frame = Make("Button", Instance, {
-		Size = UDim2.new(1, 0, 0, 44),
+		Size = UDim2.new(1, 0, 0, 25),
 		AutomaticSize = "Y",
 		Name = "Option"
 	})Make("Corner", Frame, UDim.new(0, 6))
@@ -611,8 +1319,7 @@ local function GetColor(Instance)
 	return ""
 end
 
--- /////////// --
-function lolalib:GetIcon(index)
+function MyLibrary:GetIcon(index)
 	if type(index) ~= "string" or index:find("rbxassetid://") or #index == 0 then
 		return index
 	end
@@ -632,15 +1339,15 @@ function lolalib:GetIcon(index)
 	return firstMatch or index
 end
 
-function lolalib:SetTheme(NewTheme)
+function MyLibrary:SetTheme(NewTheme)
 	if not VerifyTheme(NewTheme) then return end
 	
-	lolalib.Save.Theme = NewTheme
-	SaveJson("Lola Hub.json", lolalib.Save)
-	Theme = lolalib.Themes[NewTheme]
+	MyLibrary.Save.Theme = NewTheme
+	SaveJson("redz library V5.json", MyLibrary.Save)
+	Theme = MyLibrary.Themes[NewTheme]
 	
-	Connection:FireConnection("ThemeChanged", NewTheme)
-	table.foreach(lolalib.Instances, function(_,Val)
+	Comnection:FireConnection("ThemeChanged", NewTheme)
+	table.foreach(MyLibrary.Instances, function(_,Val)
 		if Val.Type == "Gradient" then
 			Val.Instance.Color = Theme["Color Hub 1"]
 		elseif Val.Type == "Frame" then
@@ -659,14 +1366,14 @@ function lolalib:SetTheme(NewTheme)
 	end)
 end
 
-function lolalib:SetScale(NewScale)
+function MyLibrary:SetScale(NewScale)
 	NewScale = ViewportSize.Y / math.clamp(NewScale, 300, 2000)
 	UIScale, ScreenGui.Scale.Scale = NewScale, NewScale
 end
 
-function lolalib:MakeWindow(Configs)
-	local WTitle = Configs[1] or Configs.Name or Configs.Title or "Lola Hub"
-	local WMiniText = Configs[2] or Configs.SubTitle or "by Lola"
+function MyLibrary:MakeWindow(Configs)
+	local WTitle = Configs[1] or Configs.Name or Configs.Title or "redz Library V5"
+	local WMiniText = Configs[2] or Configs.SubTitle or "by : redz9999"
 	
 	Settings.ScriptFile = Configs[3] or Configs.SaveFolder or false
 	
@@ -686,97 +1393,21 @@ function lolalib:MakeWindow(Configs)
 		end
 	end;LoadFile()
 	
-	local UISizeX, UISizeY = unpack(lolalib.Save.UISize)
-	-- A arte tem proporcao panoramica; a coluna lateral ocupa 23,9%.
-	-- Corrige dimensoes antigas/incompletas e mantem o separador alinhado.
-	UISizeX = math.clamp(tonumber(UISizeX) or 1400, 1100, 1400)
-	UISizeY = math.clamp(tonumber(UISizeY) or 788, 620, 788)
-	lolalib.Save.UISize = {UISizeX, UISizeY}
-	lolalib.Save.TabSize = math.floor(UISizeX * 0.835 * 0.27)
+	local UISizeX, UISizeY = unpack(MyLibrary.Save.UISize)
 	local MainFrame = InsertTheme(Create("ImageButton", ScreenGui, {
 		Size = UDim2.fromOffset(UISizeX, UISizeY),
-		AnchorPoint = Vector2.new(0.5, 0.5),
-		-- UIScale esta no ScreenGui inteiro. Compensa a escala na posicao
-		-- para manter o centro real da janela no centro da tela (sem puxar
-		-- o painel para cima/esquerda em resolucoes menores).
-		Position = UDim2.fromOffset(ViewportSize.X / (2 * UIScale), ViewportSize.Y / (2 * UIScale)),
-		BackgroundColor3 = Color3.fromRGB(10, 11, 13),
-		BackgroundTransparency = 0,
-		AutoButtonColor = false,
+		Position = UDim2.new(0.5, -UISizeX/2, 0.5, -UISizeY/2),
+		BackgroundTransparency = 0.03,
 		Name = "Hub"
 	}), "Main")
-	MainFrame.ClipsDescendants = true
-	MainFrame.BackgroundTransparency = 0
-	local PanelArtwork = Instance.new("ImageLabel")
-	PanelArtwork.Name = "LolaHubArtwork"
-	PanelArtwork.BackgroundTransparency = 1
-	PanelArtwork.BorderSizePixel = 0
-	PanelArtwork.Size = UDim2.fromScale(1, 1)
-	PanelArtwork.Position = UDim2.fromScale(0, 0)
-	PanelArtwork.ScaleType = Enum.ScaleType.Stretch
-	PanelArtwork.Image = ""
-	PanelArtwork.BackgroundTransparency = 1
-	PanelArtwork.ImageTransparency = 1
-	PanelArtwork.ZIndex = 0
-	PanelArtwork.Parent = MainFrame
-	-- Preload para detectar ID incorreto, imagem privada ou asset sem permissao.
-	task.spawn(function()
-		local loaded, loadError = pcall(function()
-			ContentProvider:PreloadAsync({PanelArtwork})
-		end)
-		if not loaded then
-			warn("[Lola Hub] Nao foi possivel carregar a arte. Confira o ID e as permissoes da imagem: " .. tostring(loadError))
-		elseif not PanelArtwork.IsLoaded then
-			warn("[Lola Hub] A imagem nao carregou. Verifique se o ID " .. tostring(LOLA_PANEL_IMAGE_ID) .. " e de uma imagem/decal publicado, aprovado e permitido para esta experiencia.")
-		else
-			print("[Lola Hub] Arte do painel carregada com sucesso.")
-		end
-	end)
-	MakeDrag(MainFrame)
-
-	-- Contorno neon com pulso discreto; respeita a paleta e nao interfere nos controles.
-	local PremiumOutline = Instance.new("UIStroke")
-	PremiumOutline.Name = "LolaPremiumOutline"
-	PremiumOutline.Color = Color3.fromRGB(190, 164, 111)
-	PremiumOutline.Thickness = 1.15
-	PremiumOutline.Transparency = 0.24
-	PremiumOutline.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	PremiumOutline.Parent = MainFrame
-	local OutlinePulse = TweenService:Create(PremiumOutline, TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {Transparency = 0.38, Thickness = 2.5})
-	OutlinePulse:Play()
+	Make("Gradient", MainFrame, {
+		Rotation = 45
+	})MakeDrag(MainFrame)
 	
-	local MainCorner = Make("Corner", MainFrame, UDim.new(0, 16))
-	-- Assinatura visual Black Label: filete superior champagne, sem elementos sazonais.
-	local BrandRail = Instance.new("Frame")
-	BrandRail.Name = "BlackLabelRail"
-	BrandRail.BackgroundColor3 = Color3.fromRGB(205, 177, 124)
-	BrandRail.BorderSizePixel = 0
-	BrandRail.Size = UDim2.new(0.34, 0, 0, 2)
-	BrandRail.Position = UDim2.new(0.035, 0, 0.045, 0)
-	BrandRail.ZIndex = 18
-	BrandRail.Parent = MainFrame
-	local BrandRailGradient = Instance.new("UIGradient")
-	BrandRailGradient.Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(75, 68, 54)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(230, 207, 158)), ColorSequenceKeypoint.new(1, Color3.fromRGB(75, 68, 54))})
-	BrandRailGradient.Parent = BrandRail
-
-	local MainScale = Instance.new("UIScale")
-	MainScale.Scale = 0.965
-	MainScale.Parent = MainFrame
-	TweenService:Create(MainScale, TweenInfo.new(0.42, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Scale = 1}):Play()
+	local MainCorner = Make("Corner", MainFrame)
 	
-	-- Camada de layout do painel: usa um Frame do mesmo tamanho da moldura
-	-- para que todos os menus, botoes e paginas sejam posicionados dentro da arte.
-	-- Um Folder nao possui dimensoes proprias para servir de referencia aos filhos
-	-- que usam UDim2 em escala; isso podia deixar partes do painel desalinhadas.
-	local Components = Create("Frame", MainFrame, {
-		Name = "Components",
-		-- Area util da arte: a imagem tem margem transparente/externa ao redor
-		-- da moldura. Todos os controles ficam dentro do retangulo roxo interno.
-		Size = UDim2.fromScale(0.94, 0.91),
-		Position = UDim2.fromScale(0.03, 0.07),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ClipsDescendants = true
+	local Components = Create("Folder", MainFrame, {
+		Name = "Components"
 	})
 	
 	local DropdownHolder = Create("Folder", ScreenGui, {
@@ -784,8 +1415,7 @@ function lolalib:MakeWindow(Configs)
 	})
 	
 	local TopBar = Create("Frame", Components, {
-		-- Cabeçalho contido na faixa superior da moldura interna.
-		Size = UDim2.new(1, 0, 0, 76),
+		Size = UDim2.new(1, 0, 0, 28),
 		BackgroundTransparency = 1,
 		Name = "Top Bar"
 	})
@@ -796,10 +1426,10 @@ function lolalib:MakeWindow(Configs)
 		AutomaticSize = "XY",
 		Text = WTitle,
 		TextXAlignment = "Left",
-		TextSize = 20,
-		TextColor3 = Color3.fromRGB(244, 232, 255),
+		TextSize = 12,
+		TextColor3 = Theme["Color Text"],
 		BackgroundTransparency = 1,
-		Font = Enum.Font.GothamMedium,
+		Font = Enum.Font.BuilderSansBold,
 		Name = "Title"
 	}, {
 		InsertTheme(Create("TextLabel", {
@@ -812,16 +1442,14 @@ function lolalib:MakeWindow(Configs)
 			BackgroundTransparency = 1,
 			TextXAlignment = "Left",
 			TextYAlignment = "Bottom",
-			TextSize = 10,
+			TextSize = 9,
 			Font = Enum.Font.Gotham,
 			Name = "SubTitle"
 		}), "DarkText")
 	}), "Text")
 	
-	Title.Visible = false
-
 	local MainScroll = InsertTheme(Create("ScrollingFrame", Components, {
-		Size = UDim2.new(0, lolalib.Save.TabSize, 1, -TopBar.Size.Y.Offset),
+		Size = UDim2.new(0, MyLibrary.Save.TabSize, 1, -TopBar.Size.Y.Offset),
 		ScrollBarImageColor3 = Theme["Color Theme"],
 		Position = UDim2.new(0, 0, 1, 0),
 		AnchorPoint = Vector2.new(0, 1),
@@ -832,9 +1460,7 @@ function lolalib:MakeWindow(Configs)
 		AutomaticCanvasSize = "Y",
 		ScrollingDirection = "Y",
 		BorderSizePixel = 0,
-		Name = "Tab Scroll",
-		ClipsDescendants = true,
-		BackgroundColor3 = Color3.fromRGB(8, 3, 18)
+		Name = "Tab Scroll"
 	}, {
 		Create("UIPadding", {
 			PaddingLeft = UDim.new(0, 10),
@@ -842,53 +1468,10 @@ function lolalib:MakeWindow(Configs)
 			PaddingTop = UDim.new(0, 10),
 			PaddingBottom = UDim.new(0, 10)
 		}), Create("UIListLayout", {
-			Padding = UDim.new(0, 8)
+			Padding = UDim.new(0, 5)
 		})
 	}), "ScrollBar")
 	
-
-    local SideBrand = Create("Frame", MainScroll, {
-        Name = "Lola Sidebar Brand",
-        Size = UDim2.new(1, 0, 0, 126),
-        BackgroundColor3 = Color3.fromRGB(11, 7, 20),
-        BackgroundTransparency = 0.08,
-        LayoutOrder = -100
-    })
-    Make("Corner", SideBrand, UDim.new(0, 12))
-    Make("Stroke", SideBrand, {Color = Color3.fromRGB(155, 30, 230), Transparency = 0.18, Thickness = 1.2})
-    SideBrand.BackgroundTransparency = 1
-    SideBrand.Size = UDim2.new(1, 0, 0, 178)
-    local BrandMark = Create("TextLabel", SideBrand, {
-        Size = UDim2.new(1, 0, 0, 42),
-        Position = UDim2.fromOffset(0, 5),
-        BackgroundTransparency = 1,
-        Text = "❄",
-        TextColor3 = Color3.fromRGB(196, 58, 255),
-        TextSize = 34,
-        Font = Enum.Font.GothamBold
-    })
-    local BrandTitle = Create("TextLabel", SideBrand, {
-        Size = UDim2.new(1, -8, 0, 30),
-        Position = UDim2.fromOffset(4, 51),
-        BackgroundTransparency = 1,
-        Text = "LOLA  BLACK LABEL",
-        TextColor3 = Color3.fromRGB(245, 242, 234),
-        TextSize = 21,
-        Font = Enum.Font.GothamBlack
-    })
-    local BrandSubtitle = Create("TextLabel", SideBrand, {
-        Size = UDim2.new(1, -8, 0, 18),
-        Position = UDim2.fromOffset(4, 84),
-        BackgroundTransparency = 1,
-        Text = "BLACK LABEL  •  PRIVATE ACCESS",
-        TextColor3 = Color3.fromRGB(174, 142, 198),
-        TextSize = 9,
-        Font = Enum.Font.GothamMedium
-    })
-    BrandMark.Visible = false
-    BrandTitle.Visible = false
-    BrandSubtitle.Visible = false
-
 	local Containers = Create("Frame", Components, {
 		Size = UDim2.new(1, -MainScroll.Size.X.Offset, 1, -TopBar.Size.Y.Offset),
 		AnchorPoint = Vector2.new(1, 1),
@@ -916,8 +1499,8 @@ function lolalib:MakeWindow(Configs)
 	
 	local function ControlSize()
 		local Pos1, Pos2 = ControlSize1.Position, ControlSize2.Position
-		ControlSize1.Position = UDim2.fromOffset(math.clamp(Pos1.X.Offset, 1100, 1400), math.clamp(Pos1.Y.Offset, 620, 788))
-		ControlSize2.Position = UDim2.new(0, math.clamp(Pos2.X.Offset, 230, math.floor(MainFrame.Size.X.Offset * 0.835 * 0.32)), 1, 0)
+		ControlSize1.Position = UDim2.fromOffset(math.clamp(Pos1.X.Offset, 430, 1000), math.clamp(Pos1.Y.Offset, 200, 500))
+		ControlSize2.Position = UDim2.new(0, math.clamp(Pos2.X.Offset, 135, 250), 1, 0)
 		
 		MainScroll.Size = UDim2.new(0, ControlSize2.Position.X.Offset, 1, -TopBar.Size.Y.Offset)
 		Containers.Size = UDim2.new(1, -MainScroll.Size.X.Offset, 1, -TopBar.Size.Y.Offset)
@@ -929,14 +1512,14 @@ function lolalib:MakeWindow(Configs)
 	
 	ConnectSave(ControlSize1, function()
 		if not Minimized then
-			lolalib.Save.UISize = {MainFrame.Size.X.Offset, MainFrame.Size.Y.Offset}
-			SaveJson("Lola Hub.json", lolalib.Save)
+			MyLibrary.Save.UISize = {MainFrame.Size.X.Offset, MainFrame.Size.Y.Offset}
+			SaveJson("redz library V5.json", MyLibrary.Save)
 		end
 	end)
 	
 	ConnectSave(ControlSize2, function()
-		lolalib.Save.TabSize = MainScroll.Size.X.Offset
-		SaveJson("Lola Hub.json", lolalib.Save)
+		MyLibrary.Save.TabSize = MainScroll.Size.X.Offset
+		SaveJson("redz library V5.json", MyLibrary.Save)
 	end)
 	
 	local ButtonsFolder = Create("Folder", TopBar, {
@@ -969,7 +1552,7 @@ function lolalib:MakeWindow(Configs)
 	function Window:CloseBtn()
 		local Dialog = Window:Dialog({
 			Title = "Close",
-			Text = "You Want Close Ui?",
+			Text = "Do you really want to close the UI?",
 			Options = {
 				{"Confirm", function()
 					ScreenGui:Destroy()
@@ -1002,34 +1585,36 @@ function lolalib:MakeWindow(Configs)
 	function Window:Minimize()
 		MainFrame.Visible = not MainFrame.Visible
 	end
-	function Window:AddMinimizeButton(Configs)
-		local Button = MakeDrag(Create("ImageButton", ScreenGui, {
-			Size = UDim2.fromOffset(35, 35),
-			Position = UDim2.fromScale(0.15, 0.15),
-			BackgroundTransparency = 1,
-			BackgroundColor3 = Theme["Color Hub 2"],
-			AutoButtonColor = false
-		}))
-		
-		local Stroke, Corner
-		if Configs.Corner then
-			Corner = Make("Corner", Button)
-			SetProps(Corner, Configs.Corner)
-		end
-		if Configs.Stroke then
-			Stroke = Make("Stroke", Button)
-			SetProps(Stroke, Configs.Corner)
-		end
-		
-		SetProps(Button, Configs.Button)
-		Button.Activated:Connect(Window.Minimize)
-		
-		return {
-			Stroke = Stroke,
-			Corner = Corner,
-			Button = Button
-		}
+function Window:AddMinimizeButton(Configs)
+	local Button = MakeDrag(Create("ImageButton", ScreenGui, {
+		Size = UDim2.fromOffset(35, 35),
+		Position = UDim2.fromScale(0.15, 0.15),
+		BackgroundTransparency = 1,
+		AutoButtonColor = false
+	}))
+
+	local Stroke, Corner
+
+	if Configs.Corner then
+		Corner = Make("Corner", Button)
+		SetProps(Corner, Configs.Corner)
 	end
+
+	if Configs.Stroke then
+		Stroke = Make("Stroke", Button)
+		SetProps(Stroke, Configs.Stroke)
+	end
+
+	SetProps(Button, Configs.Button)
+
+	Button.Activated:Connect(Window.Minimize)
+
+	return {
+		Stroke = Stroke,
+		Corner = Corner,
+		Button = Button
+	}
+end
 	function Window:Set(Val1, Val2)
 		if type(Val1) == "string" and type(Val2) == "string" then
 			Title.Text = Val1
@@ -1125,7 +1710,7 @@ function lolalib:MakeWindow(Configs)
 			
 			for _,Button in pairs(ButtonsHolder:GetChildren()) do
 				if Button:IsA("TextButton") then
-					Button.Size = UDim2.new(1 / ButtonCount, -(((ButtonCount - 1) * 20) / ButtonCount), 0, 32) -- Fluent Library :)
+					Button.Size = UDim2.new(1 / ButtonCount, -(((ButtonCount - 1) * 20) / ButtonCount), 0, 32) 
 				end
 			end
 			Button.Activated:Connect(Dialog.Close)
@@ -1144,9 +1729,9 @@ function lolalib:MakeWindow(Configs)
 	end
 	function Window:SelectTab(TabSelect)
 		if type(TabSelect) == "number" then
-			lolalib.Tabs[TabSelect].func:Enable()
+			MyLibrary.Tabs[TabSelect].func:Enable()
 		else
-			for _,Tab in pairs(lolalib.Tabs) do
+			for _,Tab in pairs(MyLibrary.Tabs) do
 				if Tab.Cont == TabSelect.Cont then
 					Tab.func:Enable()
 				end
@@ -1154,43 +1739,29 @@ function lolalib:MakeWindow(Configs)
 		end
 	end
 	
-	-- A arte da imagem ja desenha o X no topo; este botao transparente torna o X funcional.
-    CloseButton.Visible = false
-    MinimizeButton.Visible = false
-    local ArtworkClose = Instance.new("TextButton")
-    ArtworkClose.Name = "LolaArtworkClose"
-    ArtworkClose.Text = ""
-    ArtworkClose.BackgroundTransparency = 1
-    ArtworkClose.BorderSizePixel = 0
-    ArtworkClose.Size = UDim2.fromOffset(64, 64)
-    ArtworkClose.Position = UDim2.new(0.88, -32, 0.14, -32)
-    ArtworkClose.ZIndex = 20
-    ArtworkClose.Parent = MainFrame
-    ArtworkClose.Activated:Connect(function() Window:CloseBtn() end)
-
 	local ContainerList = {}
 	function Window:MakeTab(paste, Configs)
 		if type(paste) == "table" then Configs = paste end
 		local TName = Configs[1] or Configs.Title or "Tab!"
 		local TIcon = Configs[2] or Configs.Icon or ""
 		
-		TIcon = lolalib:GetIcon(TIcon)
+		TIcon = MyLibrary:GetIcon(TIcon)
 		if not TIcon:find("rbxassetid://") or TIcon:gsub("rbxassetid://", ""):len() < 6 then
 			TIcon = false
 		end
 		
 		local TabSelect = Make("Button", MainScroll, {
-			Size = UDim2.new(1, 0, 0, 46)
+			Size = UDim2.new(1, 0, 0, 24)
 		})Make("Corner", TabSelect)
 		
 		local LabelTitle = InsertTheme(Create("TextLabel", TabSelect, {
 			Size = UDim2.new(1, TIcon and -25 or -15, 1),
 			Position = UDim2.fromOffset(TIcon and 25 or 15),
 			BackgroundTransparency = 1,
-			Font = Enum.Font.GothamMedium,
+			Font = Enum.Font.BuilderSansBold, 
 			Text = TName,
 			TextColor3 = Theme["Color Text"],
-			TextSize = 12,
+			TextSize = 10,
 			TextXAlignment = Enum.TextXAlignment.Left,
 			TextTransparency = (FirstTab and 0.3) or 0,
 			TextTruncate = "AtEnd"
@@ -1198,7 +1769,7 @@ function lolalib:MakeWindow(Configs)
 		
 		local LabelIcon = InsertTheme(Create("ImageLabel", TabSelect, {
 			Position = UDim2.new(0, 8, 0.5),
-			Size = UDim2.new(0, 17, 0, 17),
+			Size = UDim2.new(0, 13, 0, 13),
 			AnchorPoint = Vector2.new(0, 0.5),
 			Image = TIcon or "",
 			BackgroundTransparency = 1,
@@ -1233,7 +1804,7 @@ function lolalib:MakeWindow(Configs)
 				PaddingTop = UDim.new(0, 10),
 				PaddingBottom = UDim.new(0, 10)
 			}), Create("UIListLayout", {
-				Padding = UDim.new(0, 8)
+				Padding = UDim.new(0, 5)
 			})
 		}), "ScrollBar")
 		
@@ -1250,7 +1821,7 @@ function lolalib:MakeWindow(Configs)
 			end
 			Container.Parent = Containers
 			Container.Size = UDim2.new(1, 0, 1, 150)
-			table.foreach(lolalib.Tabs, function(_,Tab)
+			table.foreach(MyLibrary.Tabs, function(_,Tab)
 				if Tab.Cont ~= Container then
 					Tab.func:Disable()
 				end
@@ -1265,10 +1836,10 @@ function lolalib:MakeWindow(Configs)
 		
 		FirstTab = true
 		local Tab = {}
-		table.insert(lolalib.Tabs, {TabInfo = {Name = TName, Icon = TIcon}, func = Tab, Cont = Container})
+		table.insert(MyLibrary.Tabs, {TabInfo = {Name = TName, Icon = TIcon}, func = Tab, Cont = Container})
 		Tab.Cont = Container
 		
-		function Tab:Disable()
+		function  Tab:Disable()
 			Container.Parent = nil
 			CreateTween({LabelTitle, "TextTransparency", 0.3, 0.35})
 			CreateTween({LabelIcon, "ImageTransparency", 0.3, 0.35})
@@ -1288,25 +1859,25 @@ function lolalib:MakeWindow(Configs)
 			local SectionName = type(Configs) == "string" and Configs or Configs[1] or Configs.Name or Configs.Title or Configs.Section
 			
 			local SectionFrame = Create("Frame", Container, {
-				Size = UDim2.new(1, 0, 0, 26),
+				Size = UDim2.new(1, 0, 0, 20),
 				BackgroundTransparency = 1,
 				Name = "Option"
 			})
 			
 			local SectionLabel = InsertTheme(Create("TextLabel", SectionFrame, {
-				Font = Enum.Font.GothamBold,
+				Font = Enum.Font.BuilderSansExtraBold,
 				Text = SectionName,
 				TextColor3 = Theme["Color Text"],
 				Size = UDim2.new(1, -25, 1, 0),
 				Position = UDim2.new(0, 5),
 				BackgroundTransparency = 1,
 				TextTruncate = "AtEnd",
-				TextSize = 16,
+				TextSize = 11,
 				TextXAlignment = "Left"
 			}), "Text")
 			
 			local Section = {}
-			table.insert(lolalib.Options, {type = "Section", Name = SectionName, func = Section})
+			table.insert(MyLibrary.Options, {type = "Section", Name = SectionName, func = Section})
 			function Section:Visible(Bool)
 				if Bool == nil then SectionFrame.Visible = not SectionFrame.Visible return end
 				SectionFrame.Visible = Bool
@@ -1352,13 +1923,13 @@ function lolalib:MakeWindow(Configs)
 			local Callback = Funcs:GetCallback(Configs, 2)
 			
 			local FButton, LabelFunc = ButtonFrame(Container, BName, BDescription, UDim2.new(1, -20))
-			
+
 			local ButtonIcon = Create("ImageLabel", FButton, {
 				Size = UDim2.new(0, 14, 0, 14),
 				Position = UDim2.new(1, -10, 0.5),
 				AnchorPoint = Vector2.new(1, 0.5),
 				BackgroundTransparency = 1,
-				Image = "rbxassetid://10709791437"
+				Image = "rbxassetid://10734973999"
 			})
 			
 			FButton.Activated:Connect(function()
@@ -1699,7 +2270,7 @@ function lolalib:MakeWindow(Configs)
 						Position = UDim2.new(0, 10),
 						Text = Name,
 						TextColor3 = Theme["Color Text"],
-						Font = Enum.Font.GothamBold,
+						Font = Enum.Font.FredokaOne, 
 						TextXAlignment = "Left",
 						BackgroundTransparency = 1,
 						TextTransparency = 0.4
@@ -2065,7 +2636,7 @@ function lolalib:MakeWindow(Configs)
 				Size = UDim2.new(1, -14, 0, 16),
 				AnchorPoint = Vector2.new(0.5, 1),
 				Position = UDim2.new(0.5, 0, 1, -7),
-				Text = "Join",
+				Text = "Join Server",
 				Font = Enum.Font.GothamBold,
 				TextSize = 12,
 				TextColor3 = Color3.fromRGB(220, 220, 220),
@@ -2084,7 +2655,7 @@ function lolalib:MakeWindow(Configs)
 					TextColor3 = Color3.fromRGB(150, 150, 150)
 				})task.wait(5)
 				SetProps(JoinButton, {
-					Text = "Join",
+					Text = "Join Server",
 					BackgroundColor3 = Color3.fromRGB(50, 150, 50),
 					TextColor3 = Color3.fromRGB(220, 220, 220)
 				})ClickDelay = false
@@ -2103,573 +2674,4 @@ function lolalib:MakeWindow(Configs)
 	return Window
 end
 
--- Inicializacao automatica da interface Lola Hub
-local LolaWindow = lolalib:MakeWindow({
-    Name = "LOLA BLACK LABEL",
-    SubTitle = "PRIVATE EDITION  •  PREMIUM ACCESS"
-})
-
-local InicioTab = LolaWindow:MakeTab({
-    Title = "Inicio",
-    Icon = "home"
-})
-
--- A página inicial premium é montada no final, depois que todos os módulos são criados.\n
--- Recursos adicionados ao Lola Hub (controles locais e recursos não destrutivos)
-local Players = game:GetService("Players")
-local LocalPlayer = Players.LocalPlayer
-local RunService = game:GetService("RunService")
-local Workspace = game:GetService("Workspace")
-local Camera = Workspace.CurrentCamera
-
--- VEICULOS: selecionar carro, acompanhar com a camera e ajustar velocidade local.
-local VehicleTab = LolaWindow:MakeTab({Title = "Veículos", Icon = "car"})
-VehicleTab:AddSection({"Controles do veículo"})
-local selectedVehicleName = nil
-local vehicleNames = {}
-local function refreshVehicles()
-    table.clear(vehicleNames)
-    local folder = Workspace:FindFirstChild("Vehicles")
-    if folder then
-        for _, vehicle in ipairs(folder:GetChildren()) do
-            if vehicle:IsA("Model") then table.insert(vehicleNames, vehicle.Name) end
-        end
-    end
-    table.sort(vehicleNames)
-    return vehicleNames
-end
-local vehicleDropdown = VehicleTab:AddDropdown({
-    Name = "Selecionar veículo", Options = refreshVehicles(), Default = "",
-    Callback = function(value) selectedVehicleName = value end
-})
-VehicleTab:AddButton({Name = "Atualizar lista de veículos", Callback = function()
-    vehicleDropdown:Set(refreshVehicles(), true)
-end})
-local oldCameraSubject, oldCameraType
-VehicleTab:AddToggle({Name = "Acompanhar veículo com a câmera", Default = false, Callback = function(enabled)
-    if enabled then
-        local folder = Workspace:FindFirstChild("Vehicles")
-        local vehicle = folder and selectedVehicleName and folder:FindFirstChild(selectedVehicleName)
-        local seat = vehicle and vehicle:FindFirstChildWhichIsA("VehicleSeat", true)
-        if not seat then warn("Selecione um veículo com assento.") return end
-        oldCameraSubject, oldCameraType = Camera.CameraSubject, Camera.CameraType
-        Camera.CameraSubject = seat
-        Camera.CameraType = Enum.CameraType.Follow
-    else
-        Camera.CameraSubject = oldCameraSubject or (LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid"))
-        Camera.CameraType = oldCameraType or Enum.CameraType.Custom
-    end
-end})
-VehicleTab:AddTextBox({Name = "Velocidade do assento", PlaceholderText = "Ex.: 80", Callback = function(value)
-    local speed = tonumber(value)
-    local character = LocalPlayer.Character
-    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-    local seat = humanoid and humanoid.SeatPart
-    if speed and speed >= 1 and speed <= 300 and seat and seat:IsA("VehicleSeat") then
-        seat.MaxSpeed = speed
-    else
-        warn("Entre no veículo e informe uma velocidade entre 1 e 300.")
-    end
-end})
-
--- CASA: efeitos visuais somente no cliente, sem chamar RemoteEvents do jogo.
-local HouseTab = LolaWindow:MakeTab({Title = "Casa", Icon = "home"})
-HouseTab:AddSection({"Efeitos visuais locais"})
-local houseRgbConnection
-HouseTab:AddToggle({Name = "RGB na minha casa (só na minha tela)", Default = false, Callback = function(enabled)
-    if houseRgbConnection then houseRgbConnection:Disconnect() houseRgbConnection = nil end
-    if enabled then
-        houseRgbConnection = RunService.RenderStepped:Connect(function()
-            local lots = Workspace:FindFirstChild("001_Lots")
-            local myHouse = lots and lots:FindFirstChild(LocalPlayer.Name .. "House")
-            local model = myHouse and myHouse:FindFirstChild("HousePickedByPlayer")
-            model = model and model:FindFirstChild("HouseModel")
-            if model then
-                local color = Color3.fromHSV((os.clock() * 0.15) % 1, 0.85, 1)
-                for _, part in ipairs(model:GetDescendants()) do
-                    if part:IsA("BasePart") then part.Color = color end
-                end
-            end
-        end)
-    end
-end})
-HouseTab:AddParagraph({Title = "Aviso", Text = "As alterações visuais desta aba aparecem apenas na sua tela. Não removem bloqueios nem alteram permissões do servidor."})
-
--- JOGADORES: lista e espectador local; não move nem afeta outros jogadores.
-local PlayerTab = LolaWindow:MakeTab({Title = "Jogadores", Icon = "users"})
-PlayerTab:AddSection({"Lista e câmera"})
-local selectedPlayerName
-local function getPlayerNames()
-    local names = {}
-    for _, player in ipairs(Players:GetPlayers()) do
-        if player ~= LocalPlayer then table.insert(names, player.Name) end
-    end
-    table.sort(names)
-    return names
-end
-local playerDropdown = PlayerTab:AddDropdown({Name = "Selecionar jogador", Options = getPlayerNames(), Default = "", Callback = function(value)
-    selectedPlayerName = value
-end})
-PlayerTab:AddButton({Name = "Atualizar lista de jogadores", Callback = function()
-    playerDropdown:Set(getPlayerNames(), true)
-end})
-local spectating = false
-local savedSubject, savedType
-PlayerTab:AddToggle({Name = "Assistir jogador (câmera local)", Default = false, Callback = function(enabled)
-    spectating = enabled
-    if enabled then
-        local target = selectedPlayerName and Players:FindFirstChild(selectedPlayerName)
-        local targetHumanoid = target and target.Character and target.Character:FindFirstChildOfClass("Humanoid")
-        if not targetHumanoid then spectating = false warn("Selecione um jogador que esteja no jogo.") return end
-        savedSubject, savedType = Camera.CameraSubject, Camera.CameraType
-        Camera.CameraSubject, Camera.CameraType = targetHumanoid, Enum.CameraType.Custom
-    else
-        local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-        Camera.CameraSubject = savedSubject or humanoid
-        Camera.CameraType = savedType or Enum.CameraType.Custom
-    end
-end})
-Players.PlayerRemoving:Connect(function(player)
-    if spectating and player.Name == selectedPlayerName then
-        spectating = false
-        Camera.CameraSubject = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-        Camera.CameraType = Enum.CameraType.Custom
-    end
-end)
-
--- MUSICA: controles locais de audio; nao dispara RemoteEvents privados do jogo.
-local MusicTab = LolaWindow:MakeTab({Title = "Música", Icon = "music"})
-MusicTab:AddSection({"Player de música"})
-local SoundService = game:GetService("SoundService")
-local localSound
-local musicVolume = 0.5
-local musicLooped = false
-local function stopLocalMusic()
-    if localSound then
-        localSound:Stop()
-        localSound:Destroy()
-        localSound = nil
-    end
-end
-MusicTab:AddTextBox({Name = "ID da música", PlaceholderText = "Digite o ID do áudio e pressione Enter", Callback = function(value)
-    local id = tostring(value):match("%d+")
-    if not id then warn("ID inválido. Digite somente o número do áudio.") return end
-    stopLocalMusic()
-    localSound = Instance.new("Sound")
-    localSound.Name = "LolaHubLocalMusic"
-    localSound.SoundId = "rbxassetid://" .. id
-    localSound.Volume = musicVolume
-    localSound.Looped = musicLooped
-    localSound.Parent = SoundService
-    localSound:Play()
-end})
-MusicTab:AddSlider({Name = "Volume", Min = 0, Max = 100, Default = 50, Increase = 1, Callback = function(value)
-    musicVolume = math.clamp(tonumber(value) or 50, 0, 100) / 100
-    if localSound then localSound.Volume = musicVolume end
-end})
-MusicTab:AddToggle({Name = "Repetir música", Default = false, Callback = function(enabled)
-    musicLooped = enabled
-    if localSound then localSound.Looped = enabled end
-end})
-MusicTab:AddButton({Name = "Pausar música", Callback = function()
-    if localSound and localSound.IsPlaying then localSound:Pause() end
-end})
-MusicTab:AddButton({Name = "Continuar música", Callback = function()
-    if localSound then localSound:Resume() end
-end})
-MusicTab:AddButton({Name = "Parar música", Callback = stopLocalMusic})
-MusicTab:AddParagraph({Title = "Importante", Text = "Este player toca somente para você. Para outros jogadores ouvirem, use o rádio ou sistema de música oficial do Brookhaven dentro do próprio jogo; o Lola Hub não força áudio global nem chama eventos internos privados."})
-
--- TELEPORTES: destinos públicos do mapa, sem interagir com outros jogadores.
-local TeleportTab = LolaWindow:MakeTab({Title = "Teleportes", Icon = "map-pin"})
-TeleportTab:AddSection({"Locais do mapa"})
-local teleportLocations = {
-    {"Hotel", CFrame.new(192, 4, 272)}, {"Centro urbano", CFrame.new(136, 4, 117)},
-    {"Área criminal", CFrame.new(-119, -28, 235)}, {"Casa abandonada", CFrame.new(986, 4, 63)},
-    {"Escola", CFrame.new(-312, 4, 211)}, {"Hospital", CFrame.new(-309, 4, 71)},
-    {"Banco", CFrame.new(2.28, 4.65, 254.58)}, {"Loja de roupas", CFrame.new(-46.15, 4.65, 253.20)},
-    {"Veterinário", CFrame.new(-88.48, 22.05, 262.34)}, {"Cafeteria", CFrame.new(-97.12, 4.65, 254.99)},
-    {"Ilha isolada", CFrame.new(-1925, 23, 127)}, {"Subir montanha", CFrame.new(-670, 251, 765)}
-}
-for _, destination in ipairs(teleportLocations) do
-    TeleportTab:AddButton({Name = destination[1], Callback = function()
-        local character = LocalPlayer.Character
-        local root = character and character:FindFirstChild("HumanoidRootPart")
-        if root then root.CFrame = destination[2] else warn("Personagem ainda não carregou.") end
-    end})
-end
-
--- JOGADOR LOCAL: ajustes temporários no proprio personagem.
-local LocalTab = LolaWindow:MakeTab({Title = "Jogador Local", Icon = "user"})
-LocalTab:AddSection({"Movimento local"})
-LocalTab:AddTextBox({Name = "Velocidade de caminhada", PlaceholderText = "16 a 100", Callback = function(value)
-    local number = tonumber(value)
-    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-    if humanoid and number and number >= 16 and number <= 100 then humanoid.WalkSpeed = number else warn("Use um valor entre 16 e 100.") end
-end})
-LocalTab:AddTextBox({Name = "Força do pulo", PlaceholderText = "50 a 150", Callback = function(value)
-    local number = tonumber(value)
-    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-    if humanoid and number and number >= 50 and number <= 150 then
-        humanoid.UseJumpPower = true
-        humanoid.JumpPower = number
-    else warn("Use um valor entre 50 e 150.") end
-end})
-LocalTab:AddButton({Name = "Restaurar movimento padrão", Callback = function()
-    local humanoid = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-    if humanoid then humanoid.WalkSpeed = 16 humanoid.UseJumpPower = true humanoid.JumpPower = 50 end
-end})
-
-
--- BLACK LABEL DASHBOARD: central de controle graphite com acentos champagne.
-do
-    local container = InicioTab.Cont
-    for _, child in ipairs(container:GetChildren()) do
-        if child:IsA("GuiObject") and child.Name ~= "UIListLayout" and child.Name ~= "UIPadding" then
-            child:Destroy()
-        end
-    end
-
-    local purple = Color3.fromRGB(112, 99, 73)
-    local purpleBright = Color3.fromRGB(220, 195, 143)
-    local dark = Color3.fromRGB(10, 11, 13)
-    local panel = Color3.fromRGB(19, 20, 22)
-    local muted = Color3.fromRGB(151, 151, 146)
-    local white = Color3.fromRGB(245, 242, 234)
-
-    local function make(className, parent, props)
-        local obj = Instance.new(className)
-        for key, value in pairs(props or {}) do obj[key] = value end
-        obj.Parent = parent
-        return obj
-    end
-
-    local function round(obj, radius)
-        make("UICorner", obj, {CornerRadius = UDim.new(0, radius or 12)})
-    end
-
-    local function outline(obj, color, thickness, transparency)
-        return make("UIStroke", obj, {
-            Color = color or purple,
-            Thickness = thickness or 1,
-            Transparency = transparency or 0.15
-        })
-    end
-
-    local function label(parent, text, pos, size, fontSize, color, bold)
-        return make("TextLabel", parent, {
-            BackgroundTransparency = 1,
-            Position = pos,
-            Size = size,
-            Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham,
-            Text = text,
-            TextColor3 = color or white,
-            TextSize = fontSize or 14,
-            TextXAlignment = Enum.TextXAlignment.Left,
-            TextYAlignment = Enum.TextYAlignment.Center,
-            TextWrapped = true
-        })
-    end
-
-    local root = make("Frame", container, {
-        Name = "LolaPremiumDashboard",
-        Size = UDim2.new(1, 0, 0, 545),
-        BackgroundTransparency = 1,
-        LayoutOrder = -100,
-        ClipsDescendants = false
-    })
-
-    -- Linha de assinatura visual no topo da central.
-    local headerAccent = make("Frame", root, {
-        Position = UDim2.fromOffset(62, 51),
-        Size = UDim2.new(0.34, 0, 0, 2),
-        BackgroundColor3 = purpleBright,
-        BorderSizePixel = 0
-    })
-    round(headerAccent, 2)
-    local headerGradient = make("UIGradient", headerAccent, {
-        Color = ColorSequence.new({ColorSequenceKeypoint.new(0, Color3.fromRGB(75, 68, 54)), ColorSequenceKeypoint.new(0.5, purpleBright), ColorSequenceKeypoint.new(1, Color3.fromRGB(75, 68, 54))})
-    })
-    TweenService:Create(headerGradient, TweenInfo.new(4, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), {Offset = Vector2.new(1, 0)}):Play()
-
-    -- Header: avatar, welcome and online status.
-    local avatar = make("ImageLabel", root, {
-        Position = UDim2.fromOffset(4, 2),
-        Size = UDim2.fromOffset(48, 48),
-        BackgroundColor3 = panel,
-        Image = ""
-    })
-    round(avatar, 24)
-    outline(avatar, purple, 1.5, 0.1)
-    local thumbOk, thumb = pcall(function()
-        return Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
-    end)
-    if thumbOk then avatar.Image = thumb end
-
-    label(root, "Olá, " .. tostring(LocalPlayer.DisplayName or LocalPlayer.Name) .. "!", UDim2.fromOffset(62, 0), UDim2.new(0.58, -62, 0, 28), 21, white, true)
-    label(root, "Sua experiência premium está pronta.", UDim2.fromOffset(63, 27), UDim2.new(0.58, -63, 0, 20), 12, muted, false)
-
-    local status = make("Frame", root, {
-        Position = UDim2.new(1, -142, 0, 10),
-        Size = UDim2.fromOffset(132, 30),
-        BackgroundColor3 = Color3.fromRGB(25, 26, 27)
-    })
-    round(status, 16)
-    outline(status, Color3.fromRGB(101, 28, 151), 1, 0.3)
-    local statusDot = make("Frame", status, {
-        Position = UDim2.fromOffset(12, 10),
-        Size = UDim2.fromOffset(9, 9),
-        BackgroundColor3 = Color3.fromRGB(35, 235, 113)
-    })
-    round(statusDot, 10)
-    TweenService:Create(statusDot, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {BackgroundTransparency = 0.55}):Play()
-    label(status, "ONLINE  /  SECURE", UDim2.fromOffset(28, 0), UDim2.new(1, -32, 1, 0), 11, white, true)
-
-    -- Three live summary cards (only values that can be read locally are shown).
-    local stats = make("Frame", root, {
-        Position = UDim2.fromOffset(0, 62),
-        Size = UDim2.new(1, 0, 0, 76),
-        BackgroundTransparency = 1
-    })
-    local statLayout = make("UIGridLayout", stats, {
-        CellPadding = UDim2.fromOffset(10, 0),
-        CellSize = UDim2.new(0.333, -7, 1, 0),
-        FillDirectionMaxCells = 3,
-        SortOrder = Enum.SortOrder.LayoutOrder
-    })
-
-    local function statCard(order, icon, heading, value, detail)
-        local card = make("Frame", stats, {
-            BackgroundColor3 = panel,
-            LayoutOrder = order
-        })
-        round(card, 13)
-        local cardStroke = outline(card, Color3.fromRGB(120, 105, 77), 1.2, 0.12)
-        card.MouseEnter:Connect(function()
-            TweenService:Create(card, TweenInfo.new(0.16, Enum.EasingStyle.Quad), {BackgroundColor3 = Color3.fromRGB(28, 29, 29)}):Play()
-            TweenService:Create(cardStroke, TweenInfo.new(0.16), {Transparency = 0.02, Thickness = 1.7}):Play()
-        end)
-        card.MouseLeave:Connect(function()
-            TweenService:Create(card, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {BackgroundColor3 = panel}):Play()
-            TweenService:Create(cardStroke, TweenInfo.new(0.2), {Transparency = 0.12, Thickness = 1.2}):Play()
-        end)
-        make("UIGradient", card, {
-            Color = ColorSequence.new({
-                ColorSequenceKeypoint.new(0, Color3.fromRGB(29, 29, 27)),
-                ColorSequenceKeypoint.new(1, dark)
-            }),
-            Rotation = 15
-        })
-        label(card, icon, UDim2.fromOffset(12, 7), UDim2.fromOffset(42, 58), 29, purpleBright, true)
-        label(card, heading, UDim2.fromOffset(60, 8), UDim2.new(1, -68, 0, 18), 12, white, false)
-        local valueLabel = label(card, value, UDim2.fromOffset(60, 25), UDim2.new(1, -68, 0, 25), 20, white, true)
-        local detailLabel = label(card, detail, UDim2.fromOffset(60, 50), UDim2.new(1, -68, 0, 17), 10, muted, false)
-        return valueLabel, detailLabel
-    end
-
-    statCard(1, "◆", "Módulos", "6", "Disponíveis")
-    local playerCountLabel = statCard(2, "♟", "Jogadores", tostring(#Players:GetPlayers()), "Neste servidor")
-    local fpsLabel = statCard(3, "⚡", "FPS", "--", "Medindo desempenho")
-
-    Players.PlayerAdded:Connect(function() playerCountLabel.Text = tostring(#Players:GetPlayers()) end)
-    Players.PlayerRemoving:Connect(function() task.defer(function() playerCountLabel.Text = tostring(#Players:GetPlayers()) end) end)
-    task.spawn(function()
-        while root.Parent do
-            local frames = 0
-            local connection = RunService.RenderStepped:Connect(function() frames = frames + 1 end)
-            task.wait(1)
-            if connection then connection:Disconnect() end
-            if fpsLabel and fpsLabel.Parent then fpsLabel.Text = tostring(frames) end
-        end
-    end)
-
-    -- Main two-column section.
-    local left = make("Frame", root, {
-        Position = UDim2.fromOffset(0, 150),
-        Size = UDim2.new(0.625, -5, 0, 310),
-        BackgroundColor3 = dark
-    })
-    round(left, 14)
-    outline(left, purple, 1.1, 0.18)
-    label(left, "⌘  Recursos em destaque", UDim2.fromOffset(14, 5), UDim2.new(0.75, 0, 0, 28), 16, white, true)
-    label(left, "ABRIR", UDim2.new(1, -62, 0, 5), UDim2.fromOffset(48, 28), 10, purpleBright, true)
-
-    local function moduleButton(parent, y, icon, title, desc, callback)
-        local row = make("TextButton", parent, {
-            Position = UDim2.fromOffset(10, y),
-            Size = UDim2.new(1, -20, 0, 49),
-            BackgroundColor3 = panel,
-            Text = "",
-            AutoButtonColor = false
-        })
-        round(row, 10)
-        local rowScale = make("UIScale", row, {Scale = 1})
-        local rowStroke = outline(row, Color3.fromRGB(105, 96, 75), 1, 0.32)
-        row.MouseEnter:Connect(function()
-            TweenService:Create(row, TweenInfo.new(0.14), {BackgroundColor3 = Color3.fromRGB(31, 31, 30)}):Play()
-            TweenService:Create(rowScale, TweenInfo.new(0.14, Enum.EasingStyle.Quad), {Scale = 1.012}):Play()
-            TweenService:Create(rowStroke, TweenInfo.new(0.14), {Transparency = 0.02, Thickness = 1.5}):Play()
-        end)
-        row.MouseLeave:Connect(function()
-            TweenService:Create(row, TweenInfo.new(0.18), {BackgroundColor3 = panel}):Play()
-            TweenService:Create(rowScale, TweenInfo.new(0.18, Enum.EasingStyle.Quad), {Scale = 1}):Play()
-            TweenService:Create(rowStroke, TweenInfo.new(0.18), {Transparency = 0.32, Thickness = 1}):Play()
-        end)
-        label(row, icon, UDim2.fromOffset(10, 3), UDim2.fromOffset(38, 42), 23, purpleBright, true)
-        label(row, title, UDim2.fromOffset(54, 5), UDim2.new(1, -155, 0, 20), 13, white, true)
-        label(row, desc, UDim2.fromOffset(54, 25), UDim2.new(1, -155, 0, 17), 10, muted, false)
-        local action = make("TextLabel", row, {
-            Position = UDim2.new(1, -105, 0.5, -14),
-            Size = UDim2.fromOffset(94, 28),
-            BackgroundColor3 = Color3.fromRGB(112, 94, 59),
-            Text = "Abrir  ›",
-            TextColor3 = white,
-            TextSize = 11,
-            Font = Enum.Font.GothamBold
-        })
-        round(action, 14)
-        row.Activated:Connect(callback)
-        return row
-    end
-
-    moduleButton(left, 42, "🚗", "Veículos", "Lista, câmera e velocidade", function() VehicleTab:Enable() end)
-    moduleButton(left, 96, "♟", "Jogadores", "Lista e câmera local", function() PlayerTab:Enable() end)
-    moduleButton(left, 150, "♫", "Música", "Player de áudio local", function() MusicTab:Enable() end)
-    moduleButton(left, 204, "⌖", "Teleportes", "Locais do mapa", function() TeleportTab:Enable() end)
-
-    local right = make("Frame", root, {
-        Position = UDim2.new(0.625, 5, 0, 150),
-        Size = UDim2.new(0.375, -5, 0, 310),
-        BackgroundColor3 = dark
-    })
-    round(right, 14)
-    outline(right, purple, 1.1, 0.18)
-    label(right, "PREFERÊNCIAS RÁPIDAS", UDim2.fromOffset(12, 5), UDim2.new(1, -24, 0, 28), 14, white, true)
-
-    local function quickToggle(y, title, initial, callback)
-        local button = make("TextButton", right, {
-            Position = UDim2.fromOffset(10, y),
-            Size = UDim2.new(1, -20, 0, 38),
-            BackgroundColor3 = panel,
-            Text = "",
-            AutoButtonColor = false
-        })
-        round(button, 9)
-        label(button, title, UDim2.fromOffset(10, 0), UDim2.new(1, -70, 1, 0), 11, white, false)
-        local track = make("Frame", button, {
-            Position = UDim2.new(1, -48, 0.5, -9),
-            Size = UDim2.fromOffset(38, 18),
-            BackgroundColor3 = initial and Color3.fromRGB(205, 177, 124) or Color3.fromRGB(61, 61, 58)
-        })
-        round(track, 12)
-        local knob = make("Frame", track, {
-            Position = initial and UDim2.new(1, -16, 0, 2) or UDim2.fromOffset(2, 2),
-            Size = UDim2.fromOffset(14, 14),
-            BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-        })
-        round(knob, 10)
-        local enabled = initial
-        button.Activated:Connect(function()
-            enabled = not enabled
-            TweenService:Create(track, TweenInfo.new(0.18, Enum.EasingStyle.Quad), {BackgroundColor3 = enabled and Color3.fromRGB(205, 177, 124) or Color3.fromRGB(61, 61, 58)}):Play()
-            TweenService:Create(knob, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = enabled and UDim2.new(1, -16, 0, 2) or UDim2.fromOffset(2, 2)}):Play()
-            callback(enabled)
-        end)
-    end
-
-    quickToggle(42, "Velocidade (32)", false, function(enabled)
-        local character = LocalPlayer.Character
-        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-        if humanoid then humanoid.WalkSpeed = enabled and 32 or 16 end
-    end)
-    quickToggle(84, "Pulo alto (80)", false, function(enabled)
-        local character = LocalPlayer.Character
-        local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-        if humanoid then
-            humanoid.UseJumpPower = true
-            humanoid.JumpPower = enabled and 80 or 50
-        end
-    end)
-    quickToggle(126, "Repetir música", musicLooped, function(enabled)
-        musicLooped = enabled
-        if localSound then localSound.Looped = enabled end
-    end)
-    quickToggle(168, "RGB na minha casa", false, function(enabled)
-        if houseRgbConnection then houseRgbConnection:Disconnect() houseRgbConnection = nil end
-        if enabled then
-            houseRgbConnection = RunService.RenderStepped:Connect(function()
-                local lots = Workspace:FindFirstChild("001_Lots")
-                local myHouse = lots and lots:FindFirstChild(LocalPlayer.Name .. "House")
-                local model = myHouse and myHouse:FindFirstChild("HousePickedByPlayer")
-                model = model and model:FindFirstChild("HouseModel")
-                if model then
-                    local color = Color3.fromHSV((os.clock() * 0.15) % 1, 0.85, 1)
-                    for _, part in ipairs(model:GetDescendants()) do
-                        if part:IsA("BasePart") then part.Color = color end
-                    end
-                end
-            end)
-        end
-    end)
-
-    local teleportButton = make("TextButton", right, {
-        Position = UDim2.fromOffset(10, 214),
-        Size = UDim2.new(1, -20, 0, 38),
-        BackgroundColor3 = Color3.fromRGB(119, 99, 61),
-        Text = "⌖   Abrir teleportes",
-        TextColor3 = white,
-        TextSize = 12,
-        Font = Enum.Font.GothamBold,
-        AutoButtonColor = true
-    })
-    round(teleportButton, 9)
-    teleportButton.Activated:Connect(function() TeleportTab:Enable() end)
-
-    local musicButton = make("TextButton", right, {
-        Position = UDim2.fromOffset(10, 260),
-        Size = UDim2.new(1, -20, 0, 38),
-        BackgroundColor3 = Color3.fromRGB(25, 26, 27),
-        Text = "♫   Abrir player de música",
-        TextColor3 = white,
-        TextSize = 11,
-        Font = Enum.Font.GothamBold,
-        AutoButtonColor = true
-    })
-    round(musicButton, 9)
-    outline(musicButton, Color3.fromRGB(115, 101, 74), 1, 0.25)
-    musicButton.Activated:Connect(function() MusicTab:Enable() end)
-
-    -- Bottom promotional banner and clear local-only note.
-    local banner = make("Frame", root, {
-        Position = UDim2.fromOffset(0, 470),
-        Size = UDim2.new(0.625, -5, 0, 66),
-        BackgroundColor3 = Color3.fromRGB(22, 23, 24)
-    })
-    round(banner, 12)
-    outline(banner, purple, 1, 0.1)
-    local bannerGradient = make("UIGradient", banner, {
-        Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(74, 67, 52)),
-            ColorSequenceKeypoint.new(0.48, Color3.fromRGB(18, 19, 20)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(74, 67, 52))
-        }),
-        Rotation = 10
-    })
-    TweenService:Create(bannerGradient, TweenInfo.new(6, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), {Offset = Vector2.new(1, 0)}):Play()
-    label(banner, "♛", UDim2.fromOffset(12, 3), UDim2.fromOffset(52, 58), 36, purpleBright, true)
-    label(banner, "LOLA BLACK LABEL", UDim2.fromOffset(68, 8), UDim2.new(1, -78, 0, 27), 21, white, true)
-    label(banner, "PRIVATE EDITION  /  BUILT FOR EXCELLENCE", UDim2.fromOffset(69, 34), UDim2.new(1, -80, 0, 20), 10, Color3.fromRGB(220, 195, 143), true)
-
-    local note = make("Frame", root, {
-        Position = UDim2.new(0.625, 5, 0, 470),
-        Size = UDim2.new(0.375, -5, 0, 66),
-        BackgroundColor3 = panel
-    })
-    round(note, 12)
-    outline(note, Color3.fromRGB(132, 93, 42), 1, 0.25)
-    label(note, "BLACK LABEL  /  ACCESS", UDim2.fromOffset(12, 5), UDim2.new(1, -24, 0, 20), 11, Color3.fromRGB(220, 195, 143), true)
-    label(note, "Controle e personalize sua sessão.", UDim2.fromOffset(12, 25), UDim2.new(1, -24, 0, 34), 10, muted, false)
-end
-
-
-return lolalib
+return MyLibrary
